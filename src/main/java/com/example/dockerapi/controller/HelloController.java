@@ -26,7 +26,7 @@ public class HelloController {
     @GetMapping("/check-db")
     public String checkDbConnection() {
         try {
-            jdbcTemplate.queryForObject("SELECT 1", Integer.class); // MySQLへの接続確認
+            jdbcTemplate.queryForObject("SELECT 1", Integer.class);
             return "Database connection is successful!";
         } catch (Exception e) {
             return "Database connection failed!";

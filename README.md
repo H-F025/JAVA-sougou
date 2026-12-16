@@ -19,11 +19,19 @@ docker compose up -d
 
 ```
 
-### docker コンテナに入る
+### Swagger UI で API を確認する
+
+アプリ起動後、ブラウザーで以下を開きます。
+
+- Swagger UI: http://localhost:8080/swagger-ui/index.html
+- OpenAPI 定義: http://localhost:8080/v3/api-docs
+
+PostgreSQL は新しいデータベースとして起動します。既存の MySQL データは自動では移行されません。
+
+### PostgreSQL に接続する
 
 ```
-docker exec -it mysql-container bash
-
+docker exec -it postgres-container psql -U postgres -d demo
 ```
 
 ### コードの修正後以下コマンドでコンテナを立ち上げ直して、レスポンスを確認する
@@ -34,35 +42,17 @@ docker compose restart app
 
 ```
 
-### mysql に入る
+### テーブルを作成する
 
 ```
-
-docker exec -it mysql-container mysql -uroot -proot
-
-```
-
-データベース選択
-
-```
-
-use db 名
-
-```
-
-テーブル作成
-
-```
-
-create table demo.users(id int,name varchar(10));
-
+CREATE TABLE users(id int, name varchar(10));
 ```
 
 データ挿入
 
 ```
 
-insert into users values (1, 'Yamada');
+INSERT INTO users VALUES (1, 'Yamada');
 
 ```
 
@@ -70,6 +60,6 @@ dump する方法
 
 ```
 
-docker exec -i mysql-container mysqldump -u root -p demo > dump.sql
+docker exec postgres-container pg_dump -U postgres demo > dump.sql
 
 ```
