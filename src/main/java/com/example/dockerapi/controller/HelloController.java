@@ -1,7 +1,6 @@
 package com.example.dockerapi.controller;
 
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.jdbc.core.JdbcTemplate;
+import com.example.dockerapi.mapper.DatabaseMapper;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -10,8 +9,11 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api")
 public class HelloController {
 
-    @Autowired
-    private JdbcTemplate jdbcTemplate;
+    private final DatabaseMapper databaseMapper;
+
+    public HelloController(DatabaseMapper databaseMapper) {
+        this.databaseMapper = databaseMapper;
+    }
 
     @GetMapping("/hello")
     public String sayHello() {
@@ -26,7 +28,7 @@ public class HelloController {
     @GetMapping("/check-db")
     public String checkDbConnection() {
         try {
-            jdbcTemplate.queryForObject("SELECT 1", Integer.class);
+            databaseMapper.checkConnection();
             return "Database connection is successful!";
         } catch (Exception e) {
             return "Database connection failed!";

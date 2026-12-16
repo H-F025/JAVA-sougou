@@ -27,6 +27,7 @@ docker compose up -d
 - OpenAPI 定義: http://localhost:8080/v3/api-docs
 
 PostgreSQL は新しいデータベースとして起動します。既存の MySQL データは自動では移行されません。
+アプリケーションのデータベースアクセスには MyBatis を使用し、SQL は Mapper インターフェースに記述します。
 
 ### PostgreSQL に接続する
 
