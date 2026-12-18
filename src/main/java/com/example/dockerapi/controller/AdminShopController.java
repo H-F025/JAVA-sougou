@@ -21,4 +21,10 @@ public class AdminShopController {
     public List<ShopResponse> getShops() {
         return adminShopService.getShops();
     }
+
+    /** A005 店舗詳細取得 */
+    @GetMapping("/{id}")
+    public ShopResponse getShop(@PathVariable("id") String id) {
+        return adminShopService.getShop(id);
+    }
 }
