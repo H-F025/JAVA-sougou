@@ -22,4 +22,10 @@ public class AdminController {
     public AdminResponse login(@Valid @RequestBody AdminLoginRequest request) {
         return adminService.login(request);
     }
+
+    /** A002 管理者ログアウト */
+    @PostMapping("/logout")
+    public void logout() {
+        adminService.logout();
+    }
 }
