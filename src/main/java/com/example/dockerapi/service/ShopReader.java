@@ -14,6 +14,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Component;
+import com.example.dockerapi.exception.ApiException;
+import org.springframework.http.HttpStatus;
 
 /** 店舗情報を DB から取得して、返す形に組み立てる */
 @Component
@@ -85,5 +87,14 @@ public class ShopReader {
 
     private SeatTypeResponse toSeatType(SeatTypeRow row) {
         return new SeatTypeResponse(String.valueOf(row.id()), row.name(), row.capacity(), row.total(), row.inUse());
+    }
+
+    /** DB の ID で1店舗を取得。なければ 404 */
+    public ShopResponse getById(Long id) {
+        ShopRow shop = id == null ? null : shopMapper.findById(id);
+        if (shop == null) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "店舗が見つかりません");
+        }
+        return toResponses(List.of(shop)).get(0);
     }
 }

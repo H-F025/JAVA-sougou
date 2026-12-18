@@ -36,4 +36,9 @@
         WHERE shop_id IN <foreach collection="shopIds" item="shopId" open="(" separator="," close=")">#{shopId}</foreach>
         ORDER BY shop_id, id
     </select>
+
+    <select id="findById" resultType="com.example.dockerapi.entity.ShopRow">
+        <include refid="selectShop"/>
+        WHERE s.id = #{id}
+    </select>
 </mapper>

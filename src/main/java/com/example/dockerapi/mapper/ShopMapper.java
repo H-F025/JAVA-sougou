@@ -17,4 +17,7 @@ public interface ShopMapper {
 
     /** 複数の店舗の座席をまとめて取得 */
     List<SeatTypeRow> findSeatTypes(@Param("shopIds") List<Long> shopIds);
+
+    /** IDで探す。なければ null */
+    ShopRow findById(Long id);
 }
