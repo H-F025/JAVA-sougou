@@ -7,4 +7,10 @@
         FROM admins
         WHERE email = #{email}
     </select>
+
+    <select id="findById" resultType="com.example.dockerapi.entity.Admin">
+        SELECT id, name, password_hash
+        FROM admins
+        WHERE id = #{id}
+    </select>
 </mapper>
