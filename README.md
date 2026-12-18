@@ -1,22 +1,22 @@
-### Java 課題共通雛形リポジトリ
+### 飲食店リアルタイム空席確認アプリ API
 
-1. このリポジトリを研修用のフォルダにクローンする
+Spring Boot + MyBatis + PostgreSQL で作る API です。
 
-```
-git clone https://github.com/YuYoshida7211/java-basic.git
-```
-
-2. mvn のインストール
-3. java のインストール
-4. docker コンテナを立ち上げる
+### 起動する
 
 ```
-// dockerビルド
+// docker のビルド
 docker compose build
 
-// dockerをバックグラウンドで起動
+// バックグラウンドで起動
 docker compose up -d
+```
 
+コンテナにはビルドしたときの `src` がコピーされています。
+手元で `src` を変更したら、ビルドし直して起動します（`restart` だけでは反映されません）。
+
+```
+docker compose up -d --build
 ```
 
 ### Swagger UI で API を確認する
@@ -26,41 +26,29 @@ docker compose up -d
 - Swagger UI: http://localhost:8080/swagger-ui/index.html
 - OpenAPI 定義: http://localhost:8080/v3/api-docs
 
-PostgreSQL は新しいデータベースとして起動します。既存の MySQL データは自動では移行されません。
-アプリケーションのデータベースアクセスには MyBatis を使用し、SQL は Mapper インターフェースに記述します。
+### データベース
+
+- テーブル作成: `src/main/resources/db/init/01_schema.sql`
+- 初期データ: `src/main/resources/db/init/02_data.sql`
+
+この2つは、データベースを最初に作るときだけ自動で実行されます。
+SQL を変更したときは、データを消してから起動し直します（今のデータはすべて消えます）。
+
+```
+docker compose down -v
+docker compose up -d
+```
+
+SQL は `src/main/resources/mapper/` の XML に書きます。
 
 ### PostgreSQL に接続する
 
 ```
-docker exec -it postgres-container psql -U postgres -d demo
-```
-
-### コードの修正後以下コマンドでコンテナを立ち上げ直して、レスポンスを確認する
-
-```
-
-docker compose restart app
-
-```
-
-### テーブルを作成する
-
-```
-CREATE TABLE users(id int, name varchar(10));
-```
-
-データ挿入
-
-```
-
-INSERT INTO users VALUES (1, 'Yamada');
-
+docker compose exec db psql -U app -d vacancy
 ```
 
 dump する方法
 
 ```
-
-docker exec postgres-container pg_dump -U postgres demo > dump.sql
-
+docker compose exec db pg_dump -U app vacancy > dump.sql
 ```
