@@ -1,0 +1,493 @@
+openapi: 3.0.3
+
+info:
+  title: 飲食店リアルタイム空席確認アプリ API
+  version: 1.0.0
+  description: 'エラーの時は { "message": "エラー内容" } を返す'
+
+tags:
+  - name: 管理者
+  - name: 店舗
+  - name: 顧客
+  - name: 開発用
+
+paths:
+  # 管理者
+  /api/admin/login:
+    post:
+      tags: [管理者]
+      summary: A001 管理者ログインAPI
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/LoginRequest' } } }
+      responses:
+        '200':
+          description: 成功
+          content: { application/json: { schema: { $ref: '#/components/schemas/Admin' } } }
+        '400': { description: 入力エラー }
+        '401': { description: メールアドレスまたはパスワードが違う }
+        '500': { description: サーバーエラー }
+
+  /api/admin/logout:
+    post:
+      tags: [管理者]
+      summary: A002 管理者ログアウトAPI
+      description: 管理者ログイン必須
+      responses:
+        '200': { description: 成功 }
+        '401': { description: 未ログイン }
+        '500': { description: サーバーエラー }
+
+  /api/admin:
+    get:
+      tags: [管理者]
+      summary: A003 管理者情報取得API
+      description: 管理者ログイン必須
+      responses:
+        '200':
+          description: 成功
+          content: { application/json: { schema: { $ref: '#/components/schemas/Admin' } } }
+        '401': { description: 未ログイン }
+        '500': { description: サーバーエラー }
+
+  /api/shops:
+    get:
+      tags: [管理者]
+      summary: A004 店舗一覧取得API
+      description: 管理者ログイン必須
+      responses:
+        '200':
+          description: 成功
+          content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Shop' } } } }
+        '401': { description: 未ログイン }
+        '500': { description: サーバーエラー }
+    post:
+      tags: [管理者]
+      summary: A006 店舗登録API
+      description: 管理者ログイン必須
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/ShopCreateRequest' } } }
+      responses:
+        '201':
+          description: 作成成功
+          content: { application/json: { schema: { $ref: '#/components/schemas/ShopCreateResponse' } } }
+        '400': { description: 入力エラー }
+        '401': { description: 未ログイン }
+        '409': { description: メールアドレスが登録済み }
+        '500': { description: サーバーエラー }
+
+  /api/shops/{id}:
+    parameters: # このURLの全メソッドで共通
+      - { name: id, in: path, required: true, schema: { type: string }, example: A-001 }
+    get:
+      tags: [管理者]
+      summary: A005 店舗詳細取得API
+      description: 管理者ログイン必須
+      responses:
+        '200':
+          description: 成功
+          content: { application/json: { schema: { $ref: '#/components/schemas/Shop' } } }
+        '401': { description: 未ログイン }
+        '404': { description: 店舗が見つからない }
+        '500': { description: サーバーエラー }
+    patch:
+      tags: [管理者]
+      summary: A007 店舗更新API
+      description: 管理者ログイン必須。変更する項目だけ送る
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/ShopUpdateRequest' } } }
+      responses:
+        '200':
+          description: 成功
+          content: { application/json: { schema: { $ref: '#/components/schemas/Shop' } } }
+        '400': { description: 入力エラー }
+        '401': { description: 未ログイン }
+        '404': { description: 店舗が見つからない }
+        '409': { description: メールアドレスが登録済み }
+        '500': { description: サーバーエラー }
+    delete:
+      tags: [管理者]
+      summary: A009 店舗削除API
+      description: 管理者ログイン必須
+      responses:
+        '200': { description: 成功 }
+        '401': { description: 未ログイン }
+        '404': { description: 店舗が見つからない }
+        '500': { description: サーバーエラー }
+
+  /api/shops/{id}/approve:
+    post:
+      tags: [管理者]
+      summary: A008 審査承認API
+      description: 管理者ログイン必須
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string }, example: A-001 }
+      responses:
+        '200':
+          description: 成功
+          content: { application/json: { schema: { $ref: '#/components/schemas/Shop' } } }
+        '401': { description: 未ログイン }
+        '404': { description: 店舗が見つからない }
+        '409': { description: すでに承認済み }
+        '500': { description: サーバーエラー }
+
+  # 店舗
+  /api/shop/new:
+    post:
+      tags: [店舗]
+      summary: A010 店舗新規登録API
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/ShopSignUpRequest' } } }
+      responses:
+        '201':
+          description: 作成成功（審査中）
+          content: { application/json: { schema: { $ref: '#/components/schemas/Shop' } } }
+        '400': { description: 入力エラー }
+        '409': { description: メールアドレスが登録済み }
+        '500': { description: サーバーエラー }
+
+  /api/shop/login:
+    post:
+      tags: [店舗]
+      summary: A011 店舗ログインAPI
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/LoginRequest' } } }
+      responses:
+        '200':
+          description: 成功
+          content: { application/json: { schema: { $ref: '#/components/schemas/ShopLoginResponse' } } }
+        '400': { description: 入力エラー }
+        '401': { description: メールアドレスまたはパスワードが違う }
+        '403': { description: 審査中のためログインできない }
+        '500': { description: サーバーエラー }
+
+  /api/shop/logout:
+    post:
+      tags: [店舗]
+      summary: A012 店舗ログアウトAPI
+      description: 店舗ログイン必須
+      responses:
+        '200': { description: 成功 }
+        '401': { description: 未ログイン }
+        '500': { description: サーバーエラー }
+
+  /api/shop:
+    get:
+      tags: [店舗]
+      summary: A013 自店舗情報取得API
+      description: 店舗ログイン必須
+      responses:
+        '200':
+          description: 成功
+          content: { application/json: { schema: { $ref: '#/components/schemas/Shop' } } }
+        '401': { description: 未ログイン }
+        '500': { description: サーバーエラー }
+    patch:
+      tags: [店舗]
+      summary: A014 自店舗情報更新API
+      description: 店舗ログイン必須。変更する項目だけ送る
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/MyShopUpdateRequest' } } }
+      responses:
+        '200':
+          description: 成功
+          content: { application/json: { schema: { $ref: '#/components/schemas/Shop' } } }
+        '400': { description: 入力エラー }
+        '401': { description: 未ログイン }
+        '413': { description: 画像のサイズが大きすぎる }
+        '500': { description: サーバーエラー }
+
+  /api/shop/password:
+    patch:
+      tags: [店舗]
+      summary: A015 パスワード変更API
+      description: 店舗ログイン必須
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/PasswordChangeRequest' } } }
+      responses:
+        '200': { description: 成功 }
+        '400': { description: 入力エラー、または現在のパスワードが違う }
+        '401': { description: 未ログイン }
+        '500': { description: サーバーエラー }
+
+  /api/shop/seat:
+    put:
+      tags: [店舗]
+      summary: A016 座席情報保存API
+      description: 店舗ログイン必須
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/SeatTypesSaveRequest' } } }
+      responses:
+        '200':
+          description: 成功
+          content: { application/json: { schema: { $ref: '#/components/schemas/Shop' } } }
+        '400': { description: 入力エラー }
+        '401': { description: 未ログイン }
+        '500': { description: サーバーエラー }
+
+  /api/shop/seat/{seatId}:
+    patch:
+      tags: [店舗]
+      summary: A017 空席更新API
+      description: 店舗ログイン必須
+      parameters:
+        - { name: seatId, in: path, required: true, schema: { type: string }, example: '1' }
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/SeatUsageRequest' } } }
+      responses:
+        '200':
+          description: 成功
+          content: { application/json: { schema: { $ref: '#/components/schemas/Shop' } } }
+        '400': { description: 入力エラー }
+        '401': { description: 未ログイン }
+        '404': { description: 座席が見つからない }
+        '500': { description: サーバーエラー }
+
+  /api/shop/sales:
+    get:
+      tags: [店舗]
+      summary: A019 月間売上一覧取得API
+      description: 店舗ログイン必須。新しい月から順に返す
+      responses:
+        '200':
+          description: 成功
+          content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/MonthlySales' } } } }
+        '401': { description: 未ログイン }
+        '500': { description: サーバーエラー }
+
+  /api/shop/sales/{month}:
+    put:
+      tags: [店舗]
+      summary: A021 月間売上保存API
+      description: 店舗ログイン必須。登録済みの月は上書きする
+      parameters:
+        - { name: month, in: path, required: true, schema: { type: string }, example: '2026-11' }
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/SalesSaveRequest' } } }
+      responses:
+        '200':
+          description: 成功
+          content: { application/json: { schema: { $ref: '#/components/schemas/MonthlySales' } } }
+        '400': { description: 入力エラー }
+        '401': { description: 未ログイン }
+        '500': { description: サーバーエラー }
+
+  # 顧客
+  /api/public/shops:
+    get:
+      tags: [顧客]
+      summary: A018 周辺店舗取得API
+      description: 掲載中の店舗だけを返す
+      parameters:
+        - { name: lat, in: query, required: true, schema: { type: number }, example: 35.6467 }
+        - { name: lng, in: query, required: true, schema: { type: number }, example: 139.7101 }
+        - { name: radius, in: query, schema: { type: integer, default: 200 } }
+      responses:
+        '200':
+          description: 成功
+          content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/PublicShop' } } } }
+        '400': { description: 入力エラー }
+        '500': { description: サーバーエラー }
+
+  # 開発用
+  /api/dev/mails:
+    get:
+      tags: [開発用]
+      summary: A020 送信メール一覧取得API
+      description: 開発環境のみ
+      responses:
+        '200':
+          description: 成功
+          content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/DevMail' } } } }
+        '404': { description: 本番環境のため使えない }
+        '500': { description: サーバーエラー }
+
+components:
+  schemas:
+    # 店舗の中で使う部品
+    LatLng: # 緯度・経度
+      type: object
+      required: [lat, lng]
+      properties:
+        lat: { type: number, example: 35.6478 }
+        lng: { type: number, example: 139.7112 }
+
+    BusinessHour: # 1曜日分の営業時間
+      type: object
+      required: [day, isHoliday]
+      properties:
+        day: { type: string, example: mon }
+        hours: { type: string, example: '17:00~23:00' }
+        isHoliday: { type: boolean, example: false }
+
+    SeatType: # 座席1種類分
+      type: object
+      required: [id, name, capacity, total, inUse]
+      properties:
+        id: { type: string, example: '1' }
+        name: { type: string, example: カウンター }
+        capacity: { type: integer, example: 1 }
+        total: { type: integer, example: 6 }
+        inUse: { type: integer, example: 4 }
+
+    # 店舗
+    PublicShop: # 顧客に見せる店舗情報
+      type: object
+      required: [id, name, phone, genre, photos, postalCode, address, building, reservationUrl, isPublished, businessHours, mapUrl, location, seatTypes, seatsUpdatedAt, accountStatus, approvedAt, createdAt, updatedAt]
+      properties:
+        id: { type: string, example: A-001 }
+        name: { type: string, example: 焼き鳥居酒屋 太郎 }
+        phone: { type: string, example: 03-1234-5678 }
+        genre: { type: string, example: 居酒屋 }
+        photos: { type: array, items: { type: string } }
+        postalCode: { type: string, example: 150-0013 }
+        address: { type: string, example: 東京都渋谷区恵比寿1-2-3 }
+        building: { type: string, example: 恵比寿ビル 2F }
+        reservationUrl: { type: string }
+        isPublished: { type: boolean, example: true }
+        businessHours: { type: array, items: { $ref: '#/components/schemas/BusinessHour' } }
+        mapUrl: { type: string }
+        location: { type: object, nullable: true, allOf: [{ $ref: '#/components/schemas/LatLng' }] }
+        seatTypes: { type: array, items: { $ref: '#/components/schemas/SeatType' } }
+        seatsUpdatedAt: { type: string, format: date-time, nullable: true }
+        accountStatus: { type: string, enum: [pending, registered], example: registered }
+        approvedAt: { type: string, format: date-time, nullable: true }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
+    Shop: # 店舗情報（PublicShop に担当者名とメールを足したもの）
+      allOf:
+        - $ref: '#/components/schemas/PublicShop'
+        - type: object
+          required: [managerName, email]
+          properties:
+            managerName: { type: string, example: 山田 太郎 }
+            email: { type: string, example: yakitori@example.com }
+
+    # ログイン
+    LoginRequest: # A001・A011
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, example: user@example.com }
+        password: { type: string, example: password123 }
+
+    Admin: # A001・A003
+      type: object
+      required: [adminId, name]
+      properties:
+        adminId: { type: string, example: '1' }
+        name: { type: string, example: 管理者 太郎 }
+
+    ShopLoginResponse: # A011
+      type: object
+      required: [shopId]
+      properties:
+        shopId: { type: string, example: A-001 }
+
+    # 店舗の登録・更新
+    ShopCreateRequest: # A006
+      type: object
+      required: [name, managerName, email, phone, address]
+      properties:
+        name: { type: string }
+        managerName: { type: string }
+        email: { type: string }
+        phone: { type: string }
+        address: { type: string }
+
+    ShopCreateResponse: # A006（仮パスワードはこの時だけ返す）
+      type: object
+      required: [shop, tempPassword]
+      properties:
+        shop: { $ref: '#/components/schemas/Shop' }
+        tempPassword: { type: string }
+
+    ShopUpdateRequest: # A007（変更する項目だけ送る）
+      type: object
+      properties:
+        name: { type: string }
+        managerName: { type: string }
+        email: { type: string }
+        phone: { type: string }
+        address: { type: string }
+
+    ShopSignUpRequest: # A010
+      type: object
+      required: [name, email, managerName, password]
+      properties:
+        name: { type: string }
+        email: { type: string }
+        managerName: { type: string }
+        password: { type: string }
+
+    MyShopUpdateRequest: # A014（変更する項目だけ送る）
+      type: object
+      properties:
+        name: { type: string }
+        phone: { type: string }
+        genre: { type: string }
+        photos: { type: array, items: { type: string } }
+        postalCode: { type: string }
+        address: { type: string }
+        building: { type: string }
+        reservationUrl: { type: string }
+        isPublished: { type: boolean }
+        businessHours: { type: array, items: { $ref: '#/components/schemas/BusinessHour' } }
+        mapUrl: { type: string }
+        location: { $ref: '#/components/schemas/LatLng' }
+
+    PasswordChangeRequest: # A015
+      type: object
+      required: [currentPassword, newPassword]
+      properties:
+        currentPassword: { type: string }
+        newPassword: { type: string }
+
+    # 座席
+    SeatTypesSaveRequest: # A016
+      type: object
+      required: [seatTypes]
+      properties:
+        seatTypes: { type: array, items: { $ref: '#/components/schemas/SeatType' } }
+
+    SeatUsageRequest: # A017
+      type: object
+      required: [inUse]
+      properties:
+        inUse: { type: integer, example: 3 }
+
+    # 月間売上
+    MonthlySales: # A019・A021
+      type: object
+      required: [month, amount, updatedAt]
+      properties:
+        month: { type: string, example: '2026-11' }
+        amount: { type: integer, example: 1500000 }
+        updatedAt: { type: string, format: date-time }
+
+    SalesSaveRequest: # A021
+      type: object
+      required: [amount]
+      properties:
+        amount: { type: integer, example: 1500000 }
+
+    # 開発用
+    DevMail: # A020
+      type: object
+      required: [id, to, subject, body, sentAt]
+      properties:
+        id: { type: string }
+        to: { type: string }
+        subject: { type: string }
+        body: { type: string }
+        sentAt: { type: string, format: date-time }
