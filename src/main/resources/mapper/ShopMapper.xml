@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.dockerapi.mapper.ShopMapper">
+
+    <!-- 店舗と代表の担当者。NULL は空文字にして返す -->
+    <sql id="selectShop">
+        SELECT s.id, s.name, m.name AS manager_name, m.email,
+              COALESCE(s.phone, '') AS phone,
+              COALESCE(s.genre, '') AS genre,
+              COALESCE(s.postal_code, '') AS postal_code,
+              COALESCE(s.address, '') AS address,
+              COALESCE(s.building, '') AS building,
+              COALESCE(s.reservation_url, '') AS reservation_url,
+              COALESCE(s.map_url, '') AS map_url,
+              s.lat, s.lng, s.is_published, s.account_status,
+              s.approved_at, s.seats_updated_at, s.created_at, s.updated_at
+        FROM shops s
+        JOIN shop_managers m ON m.shop_id = s.id AND m.is_primary
+    </sql>
+
+    <select id="findAll" resultType="com.example.dockerapi.entity.ShopRow">
+        <include refid="selectShop"/>
+        ORDER BY s.id
+    </select>
+
+    <select id="findBusinessHours" resultType="com.example.dockerapi.entity.BusinessHourRow">
+        SELECT shop_id, day, open_time, close_time, is_holiday
+        FROM business_hours
+        WHERE shop_id IN <foreach collection="shopIds" item="shopId" open="(" separator="," close=")">#{shopId}</foreach>
+        ORDER BY shop_id, array_position(ARRAY['mon','tue','wed','thu','fri','sat','sun'], day::text)
+    </select>
+
+    <select id="findSeatTypes" resultType="com.example.dockerapi.entity.SeatTypeRow">
+        SELECT id, shop_id, name, capacity, total, in_use
+        FROM seat_types
+        WHERE shop_id IN <foreach collection="shopIds" item="shopId" open="(" separator="," close=")">#{shopId}</foreach>
+        ORDER BY shop_id, id
+    </select>
+</mapper>
