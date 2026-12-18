@@ -1,17 +1,18 @@
 package com.example.dockerapi.dto.shop;
 
-import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotNull;
 
 /** 緯度・経度 */
 public record LatLng(
-        @Schema(description = "緯度", example = "35.6478")
-        @NotNull @DecimalMin("-90") @DecimalMax("90")
+        @NotNull(message = "緯度を入力してください")
+        @DecimalMin(value = "-90", message = "緯度は-90〜90で入力してください")
+        @DecimalMax(value = "90", message = "緯度は-90〜90で入力してください")
         Double lat,
 
-        @Schema(description = "経度", example = "139.7112")
-        @NotNull @DecimalMin("-180") @DecimalMax("180")
+        @NotNull(message = "経度を入力してください")
+        @DecimalMin(value = "-180", message = "経度は-180〜180で入力してください")
+        @DecimalMax(value = "180", message = "経度は-180〜180で入力してください")
         Double lng
 ) {}
