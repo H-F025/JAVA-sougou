@@ -40,4 +40,12 @@ public class AdminService {
     private AdminResponse toResponse(Admin admin) {
         return new AdminResponse(String.valueOf(admin.id()), admin.name());
     }
+
+    public AdminResponse getAdmin() {
+        Admin admin = adminMapper.findById(loginSession.requireAdminId());
+        if (admin == null) {
+            throw new ApiException(HttpStatus.UNAUTHORIZED, "ログインしてください");
+        }
+        return toResponse(admin);
+    }
 }

@@ -28,4 +28,10 @@ public class AdminController {
     public void logout() {
         adminService.logout();
     }
+
+    /** A003 管理者情報取得 */
+    @GetMapping
+    public AdminResponse getAdmin() {
+        return adminService.getAdmin();
+    }
 }
