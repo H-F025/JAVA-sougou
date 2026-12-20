@@ -21,7 +21,7 @@ public record ShopCreateRequest(
         String email,
 
         @NotBlank(message = "電話番号を入力してください")
-        @Pattern(regexp = "^[0-9-]*$", message = "電話番号は数字とハイフンで入力してください")
+        @Pattern(regexp = "^[0-9-]+$", message = "電話番号は数字とハイフンで入力してください")
         @Size(max = 20, message = "電話番号は20文字以内で入力してください")
         String phone,
 

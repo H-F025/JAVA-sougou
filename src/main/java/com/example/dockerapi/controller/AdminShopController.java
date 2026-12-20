@@ -1,13 +1,13 @@
 package com.example.dockerapi.controller;
 
-import com.example.dockerapi.dto.shop.ShopResponse;
-import com.example.dockerapi.service.AdminShopService;
 import java.util.List;
-import org.springframework.web.bind.annotation.*;
-import com.example.dockerapi.dto.shop.ShopCreateRequest;
-import com.example.dockerapi.dto.shop.ShopCreateResponse;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+import com.example.dockerapi.dto.shop.ShopResponse;
+import com.example.dockerapi.service.AdminShopService;
+import com.example.dockerapi.dto.shop.ShopCreateRequest;
+import com.example.dockerapi.dto.shop.ShopCreateResponse;
 
 /** 管理者が行う店舗の登録・更新・審査 */
 @RestController
