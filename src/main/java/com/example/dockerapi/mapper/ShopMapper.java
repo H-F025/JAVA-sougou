@@ -3,10 +3,12 @@ package com.example.dockerapi.mapper;
 import com.example.dockerapi.entity.BusinessHourRow;
 import com.example.dockerapi.entity.SeatTypeRow;
 import com.example.dockerapi.entity.ShopRow;
+import com.example.dockerapi.dto.shop.ShopUpdateRequest;
+import com.example.dockerapi.entity.NewShop;
 import java.util.List;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
-import com.example.dockerapi.entity.NewShop;
+
 
 @Mapper
 public interface ShopMapper {
@@ -27,4 +29,7 @@ public interface ShopMapper {
 
     /** 7曜日分の営業時間（17:00〜23:00）を登録する */
     void insertDefaultBusinessHours(Long shopId);
+
+    /** 管理者による更新（null の項目は変えない） */
+    void updateByAdmin(@Param("id") Long id, @Param("shop") ShopUpdateRequest shop);
 }

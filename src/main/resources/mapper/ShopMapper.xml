@@ -54,4 +54,15 @@
         SELECT #{shopId}, d.day, '17:00', '23:00'
         FROM unnest(ARRAY['mon','tue','wed','thu','fri','sat','sun']) AS d(day)
     </insert>
+
+    <update id="updateByAdmin">
+        UPDATE shops
+        <set>
+            <if test="shop.name != null">name = #{shop.name},</if>
+            <if test="shop.phone != null">phone = #{shop.phone},</if>
+            <if test="shop.address != null">address = #{shop.address},</if>
+            updated_at = now()
+        </set>
+        WHERE id = #{id}
+    </update>
 </mapper>

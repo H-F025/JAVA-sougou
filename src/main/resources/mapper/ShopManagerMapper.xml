@@ -10,4 +10,21 @@
         INSERT INTO shop_managers (shop_id, name, email, password_hash, is_primary)
         VALUES (#{shopId}, #{name}, #{email}, #{passwordHash}, true)
     </insert>
+
+    <select id="existsByEmailExceptPrimary" resultType="boolean">
+        SELECT EXISTS (
+            SELECT 1 FROM shop_managers
+            WHERE email = #{email} AND NOT (shop_id = #{shopId} AND is_primary)
+        )
+    </select>
+
+    <update id="updatePrimary">
+        UPDATE shop_managers
+        <set>
+            <if test="name != null">name = #{name},</if>
+            <if test="email != null">email = #{email},</if>
+            updated_at = now()
+        </set>
+        WHERE shop_id = #{shopId} AND is_primary
+    </update>
 </mapper>
