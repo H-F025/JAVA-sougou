@@ -65,4 +65,10 @@
         </set>
         WHERE id = #{id}
     </update>
+
+    <update id="approve">
+        UPDATE shops
+        SET account_status = 'registered', approved_at = now(), updated_at = now()
+        WHERE id = #{id} AND account_status = 'pending'
+    </update>
 </mapper>
