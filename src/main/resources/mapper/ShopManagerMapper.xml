@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.dockerapi.mapper.ShopManagerMapper">
+
+    <select id="existsByEmail" resultType="boolean">
+        SELECT EXISTS (SELECT 1 FROM shop_managers WHERE email = #{email})
+    </select>
+
+    <insert id="insertPrimary">
+        INSERT INTO shop_managers (shop_id, name, email, password_hash, is_primary)
+        VALUES (#{shopId}, #{name}, #{email}, #{passwordHash}, true)
+    </insert>
+</mapper>

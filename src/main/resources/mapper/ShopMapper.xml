@@ -41,4 +41,17 @@
         <include refid="selectShop"/>
         WHERE s.id = #{id}
     </select>
+
+    <!-- NULLIF：空文字なら NULL にして保存する -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+        INSERT INTO shops (name, phone, address, account_status, approved_at)
+        VALUES (#{name}, NULLIF(#{phone}, ''), NULLIF(#{address}, ''), #{accountStatus},
+                CASE WHEN #{accountStatus} = 'registered' THEN now() END)
+    </insert>
+
+    <insert id="insertDefaultBusinessHours">
+        INSERT INTO business_hours (shop_id, day, open_time, close_time)
+        SELECT #{shopId}, d.day, '17:00', '23:00'
+        FROM unnest(ARRAY['mon','tue','wed','thu','fri','sat','sun']) AS d(day)
+    </insert>
 </mapper>

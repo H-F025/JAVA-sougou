@@ -6,6 +6,7 @@ import com.example.dockerapi.entity.ShopRow;
 import java.util.List;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
+import com.example.dockerapi.entity.NewShop;
 
 @Mapper
 public interface ShopMapper {
@@ -20,4 +21,10 @@ public interface ShopMapper {
 
     /** IDで探す。なければ null */
     ShopRow findById(Long id);
+
+    /** 店舗を登録する。付いた id は shop に入る */
+    void insert(NewShop shop);
+
+    /** 7曜日分の営業時間（17:00〜23:00）を登録する */
+    void insertDefaultBusinessHours(Long shopId);
 }

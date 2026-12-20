@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+import org.springframework.dao.DuplicateKeyException;
 
 /** すべての Controller のエラーを受け取り、message の形にして返す */
 @RestControllerAdvice
@@ -53,5 +54,12 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             default -> "エラーが発生しました";
         };
         return new ResponseEntity<>(new ErrorResponse(message), headers, status);
+    }
+
+    /** 同じメールアドレスの登録が同時に来て、DB の UNIQUE で止まった時 */
+    @ExceptionHandler(DuplicateKeyException.class)
+    public ResponseEntity<ErrorResponse> handleDuplicateKey(DuplicateKeyException e) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(new ErrorResponse("このメールアドレスはすでに登録されています"));
     }
 }
