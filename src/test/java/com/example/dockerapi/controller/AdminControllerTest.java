@@ -53,4 +53,12 @@ class AdminControllerTest {
                 .andExpect(jsonPath("$.message").value("メールアドレスを入力してください"));
         verifyNoInteractions(adminService);
     }
+
+    @Test
+    @DisplayName("A002：200 が返る")
+    void logout() throws Exception {
+        mockMvc.perform(post("/api/admin/logout"))
+                .andExpect(status().isOk());
+        verify(adminService).logout();
+    }
 }
