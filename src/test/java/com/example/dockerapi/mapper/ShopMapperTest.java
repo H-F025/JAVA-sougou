@@ -4,7 +4,7 @@ import static org.assertj.core.api.Assertions.*;
 
 import java.time.LocalTime;
 import java.util.List;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.DisplayName;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -57,5 +57,12 @@ class ShopMapperTest {
 
     assertThat(seats).extracting(SeatTypeRow::shopId).containsExactly(1L, 1L, 1L, 3L);
     assertThat(seats.get(0)).isEqualTo(new SeatTypeRow(1L, 1L, "カウンター", 1, 6, 4));
+  }
+
+  @Test
+  @DisplayName("詳細 : ID の店舗を取得する。なければ null")
+  void findById() {
+    assertThat(shopMapper.findById(1L).name()).isEqualTo("焼き鳥居酒屋 太郎");
+    assertThat(shopMapper.findById(999L)).isNull();
   }
 }
