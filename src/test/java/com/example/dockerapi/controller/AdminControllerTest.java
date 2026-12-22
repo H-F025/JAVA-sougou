@@ -19,13 +19,13 @@ import com.example.dockerapi.service.AdminService;
 @WebMvcTest(AdminController.class)
 class AdminControllerTest {
 
-  @Autowired
-  private MockMvc mockMvc;
+    @Autowired
+    private MockMvc mockMvc;
 
-  @MockitoBean
-  private AdminService adminService;
+    @MockitoBean
+    private AdminService adminService;
 
-  @Test
+    @Test
     @DisplayName("A001：200 と管理者の情報が返る")
     void login() throws Exception {
         when(adminService.login(new AdminLoginRequest("admin@example.com", "admin1234")))
