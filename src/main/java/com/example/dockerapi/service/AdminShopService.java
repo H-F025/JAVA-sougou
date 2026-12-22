@@ -91,7 +91,7 @@ public class AdminShopService {
         Long id = ShopIds.toDb(shopId);
         shopReader.getById(id); // なければ 404
         if (shopMapper.approve(id) == 0) {
-            throw new ApiException(HttpStatus.CONFLICT, "この店舗はすでに承認済みです");
+            throw new ApiException(HttpStatus.INTERNAL_SERVER_ERROR, "この店舗はすでに承認済みです");
         }
         ShopResponse shop = shopReader.getById(id);
         shopMailer.sendApproved(shop);

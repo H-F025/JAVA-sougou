@@ -114,4 +114,15 @@ class ShopMapperTest {
       assertThat(after.address()).isEqualTo(before.address());
       assertThat(after.updatedAt()).isAfter(before.updatedAt());
     }
+
+    @Test
+    @DisplayName("承認：審査中なら1件更新し、2回目は0件になる")
+    void approve() {
+        assertThat(shopMapper.approve(2L)).isEqualTo(1);
+        assertThat(shopMapper.approve(2L)).isZero();
+
+        ShopRow shop = shopMapper.findById(2L);
+        assertThat(shop.accountStatus()).isEqualTo("registered");
+        assertThat(shop.approvedAt()).isNotNull();
+    }
 }
