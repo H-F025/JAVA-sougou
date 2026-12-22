@@ -78,7 +78,7 @@ public class AdminShopService {
         Long id = ShopIds.toDb(shopId);
         shopReader.getById(id); // なければ 404
         if (request.email() != null && shopManagerMapper.existsByEmailExceptPrimary(request.email(), id)) {
-            throw new ApiException(HttpStatus.CONFLICT, "このメールアドレスはすでに登録されています");
+            throw new ApiException(HttpStatus.INTERNAL_SERVER_ERROR, "このメールアドレスはすでに登録されています");
         }
         shopMapper.updateByAdmin(id, request);
         shopManagerMapper.updatePrimary(id, request.managerName(), request.email());

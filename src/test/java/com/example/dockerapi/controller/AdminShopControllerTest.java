@@ -7,6 +7,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.example.dockerapi.TestData;
 import com.example.dockerapi.service.AdminShopService;
 import com.example.dockerapi.dto.shop.ShopCreateResponse;
+import com.example.dockerapi.dto.shop.ShopUpdateRequest;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -77,5 +78,32 @@ class AdminShopControllerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("電話番号は数字とハイフンで入力してください"));
         verifyNoInteractions(adminShopService);
+    }
+
+    @Test
+    @DisplayName("A007：送った項目だけが入り、送らなかった項目は null になる")
+    void updateShop() throws Exception {
+        when(adminShopService.updateShop("A-001", new ShopUpdateRequest(null, "鈴木 二郎", null, null, null)))
+                .thenReturn(TestData.shop("A-001", "registered"));
+
+        mockMvc.perform(patch("/api/shops/A-001")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"managerName": "鈴木 二郎"}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value("A-001"));
+    }
+
+    @Test
+    @DisplayName("A007：店舗名が空文字だと 400")
+    void updateShopWithEmptyName() throws Exception {
+        mockMvc.perform(patch("/api/shops/A-001")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name": ""}
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("店舗名は1〜50文字で入力してください"));
     }
 }
