@@ -26,4 +26,24 @@ class ShopManagerMapperTest {
     assertThatThrownBy(() -> shopManagerMapper.insertPrimary(1L, "試験 花子", "yakitori@example.com", "hash"))
         .isInstanceOf(DuplicateKeyException.class);
   }
+
+  @Autowired
+  private ShopMapper shopMapper;
+
+  @Test
+  @DisplayName("自分のメールアドレスは重複とみなさず、他の店舗のものは重複とみなす")
+  void existsByEmailExceptPrimary() {
+    assertThat(shopManagerMapper.existsByEmailExceptPrimary("yakitori@example.com", 1L)).isFalse();
+    assertThat(shopManagerMapper.existsByEmailExceptPrimary("yakitori@example.com", 3L)).isTrue();
+  }
+
+  @Test
+  @DisplayName("代表者の更新 : 送った項目だけが変わり、他の店舗は変わらない")
+  void updatePrimary() {
+    shopManagerMapper.updatePrimary(1L, "鈴木 二郎", null);
+
+    assertThat(shopMapper.findById(1L).managerName()).isEqualTo("鈴木 二郎");
+    assertThat(shopMapper.findById(1L).email()).isEqualTo("yakitori@example.com");
+    assertThat(shopMapper.findById(3L).managerName()).isEqualTo("鈴木 一郎");
+  }
 }

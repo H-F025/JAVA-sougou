@@ -12,6 +12,7 @@ import com.example.dockerapi.entity.SeatTypeRow;
 import com.example.dockerapi.entity.BusinessHourRow;
 import com.example.dockerapi.entity.ShopRow;
 import com.example.dockerapi.entity.NewShop;
+import com.example.dockerapi.dto.shop.ShopUpdateRequest;
 
 @MapperTest
 class ShopMapperTest {
@@ -98,5 +99,19 @@ class ShopMapperTest {
         ShopRow shop = shopMapper.findById(newShop.getId());
         assertThat(shop.phone()).isEmpty();
         assertThat(shop.approvedAt()).isNull();
+    }
+
+    @Test
+    @DisplayName("管理者の更新 : 送った項目だけが変わる")
+    void updateByAdmin() {
+      ShopRow before = shopMapper.findById(1L);
+
+      shopMapper.updateByAdmin(1L, new ShopUpdateRequest("新しい名前", null, null, null, null));
+
+      ShopRow after = shopMapper.findById(1L);
+      assertThat(after.name()).isEqualTo("新しい名前");
+      assertThat(after.phone()).isEqualTo(before.phone());
+      assertThat(after.address()).isEqualTo(before.address());
+      assertThat(after.updatedAt()).isAfter(before.updatedAt());
     }
 }
