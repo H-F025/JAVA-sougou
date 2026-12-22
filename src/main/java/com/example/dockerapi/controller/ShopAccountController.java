@@ -23,8 +23,7 @@ public class ShopAccountController {
     @Operation(summary = "A010 店舗新規登録API", description = "審査中の状態で登録する")
     @ApiResponse(responseCode = "201", description = "作成成功")
     @ApiResponse(responseCode = "400", description = "入力エラー", content = @Content)
-    @ApiResponse(responseCode = "409", description = "メールアドレスが登録済み", content = @Content)
-    @ApiResponse(responseCode = "500", description = "サーバーエラー", content = @Content)
+    @ApiResponse(responseCode = "500", description = "サーバーエラー (メールアドレスが登録済みの時も含む)", content = @Content)
     @ResponseStatus(HttpStatus.CREATED)
     @PostMapping("/new")
     public ShopResponse signUp(@Valid @RequestBody ShopSignUpRequest request) {
@@ -64,7 +63,6 @@ public class ShopAccountController {
     @ApiResponse(responseCode = "200", description = "成功")
     @ApiResponse(responseCode = "400", description = "入力エラー", content = @Content)
     @ApiResponse(responseCode = "401", description = "未ログイン", content = @Content)
-    @ApiResponse(responseCode = "413", description = "画像のサイズが大きすぎる", content = @Content)
     @ApiResponse(responseCode = "500", description = "サーバーエラー", content = @Content)
     @PatchMapping
     public ShopResponse updateMyShop(@Valid @RequestBody MyShopUpdateRequest request) {
