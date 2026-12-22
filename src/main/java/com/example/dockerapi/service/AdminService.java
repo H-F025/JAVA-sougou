@@ -32,6 +32,11 @@ public class AdminService {
         return toResponse(admin);
     }
 
+    public void logout() {
+        loginSession.requireAdminId();
+        loginSession.logoutAdmin();
+    }
+
     private AdminResponse toResponse(Admin admin) {
         return new AdminResponse(String.valueOf(admin.id()), admin.name());
     }

@@ -17,6 +17,8 @@ import com.example.dockerapi.dto.admin.AdminLoginRequest;
 import com.example.dockerapi.dto.admin.AdminResponse;
 import com.example.dockerapi.entity.Admin;
 import com.example.dockerapi.mapper.AdminMapper;
+import com.example.dockerapi.exception.ApiException;
+import com.example.dockerapi.exception.ApiException;
 
 @ExtendWith(MockitoExtension.class)
 class AdminServiceTest {
@@ -63,5 +65,23 @@ class AdminServiceTest {
         assertThatThrownBy(() -> adminService.login(new AdminLoginRequest("none@example.com", "admin1234")))
                 .hasMessage("メールアドレスまたはパスワードが正しくありません")
                 .extracting("status").isEqualTo(HttpStatus.UNAUTHORIZED);
+    }
+
+    @Test
+    @DisplayName("ログアウト：ログイン状態を消す")
+    void logout() {
+        adminService.logout();
+
+        verify(loginSession).logoutAdmin();
+    }
+
+    @Test
+    @DisplayName("未ログインでログアウト：401 になる")
+    void logoutWithoutLogin() {
+        when(loginSession.requireAdminId())
+                .thenThrow(new ApiException(HttpStatus.UNAUTHORIZED, "ログインしてください"));
+
+        assertThatThrownBy(() -> adminService.logout()).hasMessage("ログインしてください");
+        verify(loginSession, never()).logoutAdmin();
     }
 }
