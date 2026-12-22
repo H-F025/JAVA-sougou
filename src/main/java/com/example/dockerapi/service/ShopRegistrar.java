@@ -25,7 +25,7 @@ public class ShopRegistrar {
     /** 登録した店舗の ID（DB）を返す */
     public Long register(NewShop shop, String managerName, String email, String password) {
         if (shopManagerMapper.existsByEmail(email)) {
-            throw new ApiException(HttpStatus.CONFLICT, "このメールアドレスはすでに登録されています");
+            throw new ApiException(HttpStatus.INTERNAL_SERVER_ERROR, "このメールアドレスはすでに登録されています");
         }
         shopMapper.insert(shop);
         shopManagerMapper.insertPrimary(shop.getId(), managerName, email, passwordHasher.hash(password));
