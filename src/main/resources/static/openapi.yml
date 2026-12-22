@@ -74,8 +74,7 @@ paths:
           content: { application/json: { schema: { $ref: '#/components/schemas/ShopCreateResponse' } } }
         '400': { description: 入力エラー }
         '401': { description: 未ログイン }
-        '409': { description: メールアドレスが登録済み }
-        '500': { description: サーバーエラー }
+        '500': { description: サーバーエラー (メールアドレスが登録済みの時も含む) }
 
   /api/shops/{id}:
     parameters: # このURLの全メソッドで共通
@@ -105,8 +104,7 @@ paths:
         '400': { description: 入力エラー }
         '401': { description: 未ログイン }
         '404': { description: 店舗が見つからない }
-        '409': { description: メールアドレスが登録済み }
-        '500': { description: サーバーエラー }
+        '500': { description: サーバーエラー (メールアドレスが登録済みの時も含む) }
     delete:
       tags: [管理者]
       summary: A009 店舗削除API
@@ -130,8 +128,7 @@ paths:
           content: { application/json: { schema: { $ref: '#/components/schemas/Shop' } } }
         '401': { description: 未ログイン }
         '404': { description: 店舗が見つからない }
-        '409': { description: すでに承認済み }
-        '500': { description: サーバーエラー }
+        '500': { description: サーバーエラー (メールアドレスが登録済みの時も含む) }
 
   # 店舗
   /api/shop/new:
@@ -146,8 +143,7 @@ paths:
           description: 作成成功（審査中）
           content: { application/json: { schema: { $ref: '#/components/schemas/Shop' } } }
         '400': { description: 入力エラー }
-        '409': { description: メールアドレスが登録済み }
-        '500': { description: サーバーエラー }
+        '500': { description: サーバーエラー (すでに承認済みの時も含む) }
 
   /api/shop/login:
     post:
@@ -197,9 +193,8 @@ paths:
         '200':
           description: 成功
           content: { application/json: { schema: { $ref: '#/components/schemas/Shop' } } }
-        '400': { description: 入力エラー }
+        '400': { description: 入力エラー (画像のサイズが大きすぎるも含む) }
         '401': { description: 未ログイン }
-        '413': { description: 画像のサイズが大きすぎる }
         '500': { description: サーバーエラー }
 
   /api/shop/password:

@@ -6,7 +6,7 @@ import java.time.format.DateTimeFormatter;
 /** 営業時間の変換（DB の開店・閉店 → API の「17:00~23:00」） */
 public class HoursFormat {
 
-    private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm");
+    private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("H:mm");
 
     private HoursFormat() {}
 
