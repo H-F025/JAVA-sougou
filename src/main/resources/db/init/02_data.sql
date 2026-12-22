@@ -5,14 +5,14 @@ INSERT INTO admins (name, email, password_hash) VALUES
 
 -- 店舗（id は 1 から順に付く）
 INSERT INTO shops (name, phone, genre, postal_code, address, building, reservation_url, map_url, lat, lng,
-                  is_published, account_status, approved_at, seats_updated_at) VALUES
+        is_published, account_status, approved_at, seats_updated_at) VALUES
     ('焼き鳥居酒屋 太郎', '03-1234-5678', '居酒屋', '150-0013', '東京都渋谷区恵比寿1-2-3', '恵比寿ビル 2F',
-      'https://example.com/yakitori', 'https://www.google.com/maps?q=35.6478,139.7112', 35.6478, 139.7112,
-      true, 'registered', now(), now()),
+        'https://example.com/yakitori', 'https://www.google.com/maps?q=35.6478,139.7112', 35.6478, 139.7112,
+        true, 'registered', now(), now()),
     ('洋食屋 二郎', '03-2222-3333', NULL, NULL, '東京都港区芝5-1-1', NULL, NULL, NULL, NULL, NULL,
-      false, 'pending', NULL, NULL),
+        false, 'pending', NULL, NULL),
     ('ラーメン三郎', '03-3333-4444', 'ラーメン', '150-0021', '東京都渋谷区恵比寿西1-4-1', NULL, NULL, NULL,
-      35.6462, 139.7093, true, 'registered', now(), now());
+        35.6462, 139.7093, true, 'registered', now(), now());
 
 -- 担当者（全員代表者）：パスワードは全員 password123
 INSERT INTO shop_managers (shop_id, name, email, password_hash, is_primary) VALUES
