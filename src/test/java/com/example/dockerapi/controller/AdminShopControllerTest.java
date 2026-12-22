@@ -35,4 +35,14 @@ class AdminShopControllerTest {
                 .andExpect(jsonPath("$[0].managerName").value("山田 太郎"))
                 .andExpect(jsonPath("$[0].isPublished").value(true));
     }
+
+    @Test
+    @DisplayName("A005：200 と店舗の情報が返る")
+    void getShop() throws Exception {
+        when(adminShopService.getShop("A-001")).thenReturn(TestData.shop("A-001", "registered"));
+
+        mockMvc.perform(get("/api/shops/A-001"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value("A-001"));
+    }
 }
