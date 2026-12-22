@@ -10,5 +10,5 @@ public interface AdminMapper {
     Admin findByEmail(String email);
 
     /** IDで探す。いなければ null */
-    Admin findById(long id);
+    Admin findById(Long id);
 }
