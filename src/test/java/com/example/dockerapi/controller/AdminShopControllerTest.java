@@ -106,4 +106,12 @@ class AdminShopControllerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("店舗名は1〜50文字で入力してください"));
     }
+
+    @Test
+    @DisplayName("A009：200 が返る")
+    void deleteShop() throws Exception {
+        mockMvc.perform(delete("/api/shops/A-001"))
+                .andExpect(status().isOk());
+        verify(adminShopService).deleteShop("A-001");
+    }
 }
