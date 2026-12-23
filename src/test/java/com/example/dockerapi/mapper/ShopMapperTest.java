@@ -11,6 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import com.example.dockerapi.entity.SeatTypeRow;
 import com.example.dockerapi.entity.BusinessHourRow;
 import com.example.dockerapi.entity.ShopRow;
+import com.example.dockerapi.entity.NewShop;
 
 @MapperTest
 class ShopMapperTest {
@@ -65,4 +66,37 @@ class ShopMapperTest {
     assertThat(shopMapper.findById(1L).name()).isEqualTo("焼き鳥居酒屋 太郎");
     assertThat(shopMapper.findById(999L)).isNull();
   }
+
+    @Autowired
+    private ShopManagerMapper shopManagerMapper;
+
+    @Test
+    @DisplayName("登録：DB が付けた ID が入り、営業時間が7曜日分できる")
+    void insert() {
+        NewShop newShop = new NewShop("テスト食堂", "03-0000-0000", "東京都青梅市1-1", "registered");
+
+        shopMapper.insert(newShop);
+        shopManagerMapper.insertPrimary(newShop.getId(), "試験 花子", "test@example.com", "hash");
+        shopMapper.insertDefaultBusinessHours(newShop.getId());
+
+        ShopRow shop = shopMapper.findById(newShop.getId());
+        assertThat(shop.name()).isEqualTo("テスト食堂");
+        assertThat(shop.managerName()).isEqualTo("試験 花子");
+        assertThat(shop.approvedAt()).isNotNull();
+        assertThat(shopMapper.findBusinessHours(List.of(newShop.getId()))).hasSize(7)
+                .allMatch(hour -> hour.openTime().equals(LocalTime.of(17, 0)) && !hour.isHoliday());
+    }
+
+    @Test
+    @DisplayName("登録：審査中なら承認日時は入らず、空文字の電話番号も保存できる")
+    void insertPending() {
+        NewShop newShop = new NewShop("新規カフェ", "", "", "pending");
+
+        shopMapper.insert(newShop);
+        shopManagerMapper.insertPrimary(newShop.getId(), "青梅 次郎", "cafe@example.com", "hash");
+
+        ShopRow shop = shopMapper.findById(newShop.getId());
+        assertThat(shop.phone()).isEmpty();
+        assertThat(shop.approvedAt()).isNull();
+    }
 }

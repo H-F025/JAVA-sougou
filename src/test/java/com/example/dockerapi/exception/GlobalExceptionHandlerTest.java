@@ -23,6 +23,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.dao.DuplicateKeyException;
 
 /** どのエラーでも { "message": "エラー内容" } の形で返ることを確認する */
 // 本物の Controller は読み込まず、テスト用の Controller だけで試す
@@ -47,6 +48,11 @@ class GlobalExceptionHandlerTest {
         @GetMapping("/test/unexpected")
         void unexpected() {
             throw new IllegalStateException("画面に出してはいけない内容");
+        }
+
+        @GetMapping("/test/duplicate-key")
+        void duplicateKey() {
+            throw new DuplicateKeyException("UNIQUE 制約違反");
         }
 
         @PostMapping("/test/body")
@@ -145,5 +151,13 @@ class GlobalExceptionHandlerTest {
                         .content("text"))
                 .andExpect(status().isUnsupportedMediaType())
                 .andExpect(jsonPath("$.message").value("エラーが発生しました"));
+    }
+
+    @Test
+    @DisplayName("DB の UNIQUE で止まった時：500 になり、登録済みと伝える")
+    void returnsMessageForDuplicateKey() throws Exception {
+        mockMvc.perform(get("/test/duplicate-key"))
+                .andExpect(status().isInternalServerError())
+                .andExpect(jsonPath("$.message").value("このメールアドレスはすでに登録されています"));
     }
 }

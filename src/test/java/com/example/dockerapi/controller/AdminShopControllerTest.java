@@ -6,6 +6,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.example.dockerapi.TestData;
 import com.example.dockerapi.service.AdminShopService;
+import com.example.dockerapi.dto.shop.ShopCreateResponse;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -13,6 +14,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.http.MediaType;
 
 @WebMvcTest(AdminShopController.class)
 class AdminShopControllerTest {
@@ -44,5 +46,36 @@ class AdminShopControllerTest {
         mockMvc.perform(get("/api/shops/A-001"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value("A-001"));
+    }
+
+    @Test
+    @DisplayName("A006：201 と店舗・仮パスワードが返る")
+    void createShop() throws Exception {
+        when(adminShopService.createShop(any()))
+                .thenReturn(new ShopCreateResponse(TestData.shop("A-004", "registered"), "Temp123456"));
+
+        mockMvc.perform(post("/api/shops")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name": "テスト食堂", "managerName": "試験 花子", "email": "test@example.com",
+                                    "phone": "03-0000-0000", "address": "東京都青梅市1-1"}
+                                """))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.shop.id").value("A-004"))
+                .andExpect(jsonPath("$.tempPassword").value("Temp123456"));
+    }
+
+    @Test
+    @DisplayName("A006：電話番号に文字が入っていると 400")
+    void createShopWithWrongPhone() throws Exception {
+        mockMvc.perform(post("/api/shops")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name": "テスト食堂", "managerName": "試験 花子", "email": "test@example.com",
+                                    "phone": "abc", "address": "東京都青梅市1-1"}
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("電話番号は数字とハイフンで入力してください"));
+        verifyNoInteractions(adminShopService);
     }
 }
