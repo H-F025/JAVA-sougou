@@ -128,7 +128,7 @@ paths:
           content: { application/json: { schema: { $ref: '#/components/schemas/Shop' } } }
         '401': { description: 未ログイン }
         '404': { description: 店舗が見つからない }
-        '500': { description: サーバーエラー (メールアドレスが登録済みの時も含む) }
+        '500': { description: サーバーエラー (すでに承認済みの時も含む)}
 
   # 店舗
   /api/shop/new:
@@ -143,7 +143,7 @@ paths:
           description: 作成成功（審査中）
           content: { application/json: { schema: { $ref: '#/components/schemas/Shop' } } }
         '400': { description: 入力エラー }
-        '500': { description: サーバーエラー (すでに承認済みの時も含む) }
+        '500': { description: サーバーエラー (メールアドレスが登録済みの時も含む) }
 
   /api/shop/login:
     post:

@@ -18,7 +18,6 @@ import com.example.dockerapi.dto.admin.AdminResponse;
 import com.example.dockerapi.entity.Admin;
 import com.example.dockerapi.mapper.AdminMapper;
 import com.example.dockerapi.exception.ApiException;
-import com.example.dockerapi.exception.ApiException;
 
 @ExtendWith(MockitoExtension.class)
 class AdminServiceTest {
