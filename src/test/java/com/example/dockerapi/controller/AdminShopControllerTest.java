@@ -1,5 +1,6 @@
 package com.example.dockerapi.controller;
 
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -105,6 +106,16 @@ class AdminShopControllerTest {
                                 """))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("店舗名は1〜50文字で入力してください"));
+    }
+
+    @Test
+    @DisplayName("A008 : 200 と承認後の店舗が減る")
+    void approveShop() throws Exception {
+        when(adminShopService.approveShop("A-002")).thenReturn(TestData.shop("A-002", "registered"));
+
+        mockMvc.perform(post("/api/shops/A-002/approve"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.accountStatus").value("registered"));
     }
 
     @Test
