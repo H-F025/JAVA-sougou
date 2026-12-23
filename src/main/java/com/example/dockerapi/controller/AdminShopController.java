@@ -45,4 +45,10 @@ public class AdminShopController {
     public ShopResponse updateShop(@PathVariable("id") String id, @Valid @RequestBody ShopUpdateRequest request) {
         return adminShopService.updateShop(id, request);
     }
+
+    /** A008 審査承認 */
+    @PostMapping("/{id}/approve")
+    public ShopResponse approveShop(@PathVariable("id") String id) {
+        return adminShopService.approveShop(id);
+    }
 }

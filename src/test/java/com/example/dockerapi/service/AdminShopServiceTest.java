@@ -1,6 +1,7 @@
 package com.example.dockerapi.service;
 
 import static org.assertj.core.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 import com.example.dockerapi.TestData;
@@ -119,5 +120,24 @@ class AdminShopServiceTest {
 
         assertThatThrownBy(() -> adminShopService.updateShop("A-999", request)).hasMessage("店舗が見つかりません");
         verifyNoInteractions(shopMapper, shopManagerMapper);
+    }
+
+    @Test
+    @DisplayName("承認 : 承認する")
+    void approveShop() {
+        when(shopReader.getById(1L)).thenReturn(shop);
+        when(shopMapper.approve(1L)).thenReturn(1);
+
+        assertThat(adminShopService.approveShop("A-001")).isEqualTo(shop);
+    }
+
+    @Test
+    @DisplayName("承認 : 承認済み(更新が0件)なら 500 になる")
+    void approveShopAlreadyApproved() {
+        when(shopMapper.approve(1L)).thenReturn(0);
+
+        assertThatThrownBy(() -> adminShopService.approveShop("A-001"))
+                .hasMessage("この店舗はすでに承認済みです")
+                .extracting("status").isEqualTo(HttpStatus.INTERNAL_SERVER_ERROR);
     }
 }

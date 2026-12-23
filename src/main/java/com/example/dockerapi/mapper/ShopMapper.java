@@ -32,4 +32,7 @@ public interface ShopMapper {
 
     /** 管理者による更新（null の項目は変えない） */
     void updateByAdmin(@Param("id") Long id, @Param("shop") ShopUpdateRequest shop);
+
+    /** 審査中の店舗を承認する。更新した件数を返す（承認済みなら 0） */
+    int approve(Long id);
 }

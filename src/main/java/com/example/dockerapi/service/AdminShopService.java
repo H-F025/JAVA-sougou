@@ -84,4 +84,15 @@ public class AdminShopService {
         shopManagerMapper.updatePrimary(id, request.managerName(), request.email());
         return shopReader.getById(id);
     }
+
+    @Transactional
+    public ShopResponse approveShop(String shopId) {
+        loginSession.requireAdminId();
+        Long id = ShopIds.toDb(shopId);
+        shopReader.getById(id); // なければ 404
+        if (shopMapper.approve(id) == 0) {
+            throw new ApiException(HttpStatus.INTERNAL_SERVER_ERROR, "この店舗はすでに承認済みです");
+        }
+        return shopReader.getById(id);
+    }
 }
