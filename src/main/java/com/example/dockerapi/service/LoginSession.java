@@ -1,7 +1,10 @@
 package com.example.dockerapi.service;
 
+import com.example.dockerapi.exception.ApiException;
+import jakarta.servlet.http.HttpSession;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.stereotype.Component;
+import org.springframework.http.HttpStatus;
 
 /** ログイン状態の保存と確認 */
 @Component
@@ -20,9 +23,35 @@ public class LoginSession {
         login(ADMIN_ID, adminId);
     }
 
+    /** ログイン中の管理者ID。未ログインなら 401 */
+    public Long requireAdminId() {
+        return require(ADMIN_ID);
+    }
+
+    /** 管理者だけログアウトする（店舗のログインは残す） */
+    public void logoutAdmin() {
+        logout(ADMIN_ID);
+    }
+
     private void login(String key, Long id) {
         request.getSession();          // セッションがなければ作る
         request.changeSessionId();     // ログイン前のIDを使い回されないように変える
         request.getSession().setAttribute(key, id);
+    }
+
+    private Long require(String key) {
+        HttpSession session = request.getSession(false); // なければ作らずに null
+        Long id = session == null ? null : (Long) session.getAttribute(key);
+        if (id == null) {
+            throw new ApiException(HttpStatus.UNAUTHORIZED, "ログインしてください");
+        }
+        return id;
+    }
+
+    private void logout(String key) {
+        HttpSession session = request.getSession(false);
+        if (session != null) {
+            session.removeAttribute(key);
+        }
     }
 }
