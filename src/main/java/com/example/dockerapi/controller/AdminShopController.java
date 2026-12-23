@@ -51,4 +51,10 @@ public class AdminShopController {
     public ShopResponse approveShop(@PathVariable("id") String id) {
         return adminShopService.approveShop(id);
     }
+
+    /** A009 店舗削除 */
+    @DeleteMapping("/{id}")
+    public void deleteShop(@PathVariable("id") String id) {
+        adminShopService.deleteShop(id);
+    }
 }

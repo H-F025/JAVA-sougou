@@ -5,20 +5,19 @@ import org.apache.ibatis.annotations.Param;
 
 @Mapper
 public interface ShopManagerMapper {
+        boolean existsByEmail(String email);
 
-    boolean existsByEmail(String email);
+        /** 代表の担当者を登録する */
+        void insertPrimary(
+                @Param("shopId") Long shopId,
+                @Param("name") String name,
+                @Param("email") String email,
+                @Param("passwordHash") String passwordHash);
 
-    /** 代表の担当者を登録する */
-    void insertPrimary(
-            @Param("shopId") Long shopId,
-            @Param("name") String name,
-            @Param("email") String email,
-            @Param("passwordHash") String passwordHash);
+        /** この店舗の代表者以外が、同じメールアドレスを使っているか */
+        boolean existsByEmailExceptPrimary(@Param("email") String email, @Param("shopId") Long shopId);
 
-    /** この店舗の代表者以外が、同じメールアドレスを使っているか */
-    boolean existsByEmailExceptPrimary(@Param("email") String email, @Param("shopId") Long shopId);
-
-    /** 代表者の名前・メールアドレスを更新する（null の項目は変えない） */
-    void updatePrimary(
-            @Param("shopId") Long shopId, @Param("name") String name, @Param("email") String email);
+        /** 代表者の名前・メールアドレスを更新する（null の項目は変えない） */
+        void updatePrimary(
+                @Param("shopId") Long shopId, @Param("name") String name, @Param("email") String email);
 }

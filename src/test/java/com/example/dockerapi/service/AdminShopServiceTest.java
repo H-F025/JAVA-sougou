@@ -1,6 +1,7 @@
 package com.example.dockerapi.service;
 
 import static org.assertj.core.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
@@ -139,5 +140,32 @@ class AdminShopServiceTest {
         assertThatThrownBy(() -> adminShopService.approveShop("A-001"))
                 .hasMessage("この店舗はすでに承認済みです")
                 .extracting("status").isEqualTo(HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+
+    @Test
+    @DisplayName("削除：店舗を削除する")
+    void deleteShop() {
+        when(shopMapper.delete(1L)).thenReturn(1);
+
+        adminShopService.deleteShop("A-001");
+
+        verify(shopMapper).delete(1L);
+    }
+
+    @Test
+    @DisplayName("削除：店舗がない（削除が0件）なら 404")
+    void deleteShopNotFound() {
+        when(shopMapper.delete(999L)).thenReturn(0);
+
+        assertThatThrownBy(() -> adminShopService.deleteShop("A-999"))
+                .hasMessage("店舗が見つかりません")
+                .extracting("status").isEqualTo(HttpStatus.NOT_FOUND);
+    }
+
+    @Test
+    @DisplayName("削除：IDの形が違う時も 404 になり、削除しない")
+    void deleteShopWithWrongId() {
+        assertThatThrownBy(() -> adminShopService.deleteShop("abc")).hasMessage("店舗が見つかりません");
+        verify(shopMapper, never()).delete(any());
     }
 }
