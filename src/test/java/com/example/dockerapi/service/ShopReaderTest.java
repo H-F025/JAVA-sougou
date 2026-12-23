@@ -1,6 +1,7 @@
 package com.example.dockerapi.service;
 
 import static org.assertj.core.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 import com.example.dockerapi.dto.shop.BusinessHour;
@@ -19,6 +20,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.HttpStatus;
 
 @ExtendWith(MockitoExtension.class)
 class ShopReaderTest {
@@ -69,5 +71,30 @@ class ShopReaderTest {
     private ShopRow shopRow(Long id, Double lat, Double lng) {
         return new ShopRow(id, "店舗" + id, "担当者" + id, "shop" + id + "@example.com", "", "", "", "", "", "", "",
                 lat, lng, true, "registered", null, null, null, null);
+    }
+
+    @Test
+    @DisplayName("詳細：IDの店舗を返す")
+    void getById() {
+        when(shopMapper.findById(1L)).thenReturn(shopRow(1L, 35.6478, 139.7112));
+
+        assertThat(shopReader.getById(1L).id()).isEqualTo("A-001");
+    }
+
+    @Test
+    @DisplayName("詳細：店舗がなければ 404")
+    void getByIdNotFound() {
+        when(shopMapper.findById(999L)).thenReturn(null);
+
+        assertThatThrownBy(() -> shopReader.getById(999L))
+                .hasMessage("店舗が見つかりません")
+                .extracting("status").isEqualTo(HttpStatus.NOT_FOUND);
+    }
+
+    @Test
+    @DisplayName("詳細：IDの形が違う時（null）も 404 になり、DB を調べない")
+    void getByIdWithNull() {
+        assertThatThrownBy(() -> shopReader.getById(null)).hasMessage("店舗が見つかりません");
+        verifyNoInteractions(shopMapper);
     }
 }

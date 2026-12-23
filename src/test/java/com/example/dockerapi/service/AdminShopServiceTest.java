@@ -45,4 +45,12 @@ class AdminShopServiceTest {
         assertThatThrownBy(() -> adminShopService.getShops()).hasMessage("ログインしてください");
         verifyNoInteractions(shopReader);
     }
+
+    @Test
+    @DisplayName("詳細：A-001 を DB の ID の 1 に変えて取得する")
+    void getShop() {
+        when(shopReader.getById(1L)).thenReturn(shop);
+
+        assertThat(adminShopService.getShop("A-001")).isEqualTo(shop);
+    }
 }
