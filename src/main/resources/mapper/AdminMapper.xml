@@ -13,8 +13,4 @@
         FROM admins
         WHERE id = #{id}
     </select>
-
-    <select id="findAllEmails" resultType="string">
-        SELECT email FROM admins ORDER BY id
-    </select>
 </mapper>

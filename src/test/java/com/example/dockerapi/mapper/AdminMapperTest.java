@@ -32,13 +32,7 @@ class AdminMapperTest {
     @Test
     @DisplayName("ID で管理者を探す。いなければ null")
     void findById() {
-        assertThat(adminMapper.findById(1L).name()).isEqualTo("田中");
-        assertThat(adminMapper.findById(999L)).isNull();
-    }
-
-    @Test
-    @DisplayName("全員のメールアドレスを取得する")
-    void findAllEmails() {
-        assertThat(adminMapper.findAllEmails()).containsExactly("admin@example.com");
+      assertThat(adminMapper.findById(1L).name()).isEqualTo("田中");
+      assertThat(adminMapper.findById(999L)).isNull();
     }
 }
