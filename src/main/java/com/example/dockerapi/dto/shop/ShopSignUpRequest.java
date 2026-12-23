@@ -1,25 +1,25 @@
 package com.example.dockerapi.dto.shop;
 
-import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 /** 店舗が新規登録する時に受け取るデータ */
 public record ShopSignUpRequest(
-        @Schema(description = "店舗名", example = "焼き鳥居酒屋 太郎")
-        @NotBlank @Size(max = 50)
+        @NotBlank(message = "店舗名を入力してください")
+        @Size(max = 50, message = "店舗名は50文字以内で入力してください")
         String name,
 
-        @Schema(description = "メールアドレス", example = "yakitori@example.com")
-        @NotBlank @Email @Size(max = 100)
+        @NotBlank(message = "メールアドレスを入力してください")
+        @Email(message = "メールアドレスの形式が正しくありません")
+        @Size(max = 100, message = "メールアドレスは100文字以内で入力してください")
         String email,
 
-        @Schema(description = "担当者名", example = "山田 太郎")
-        @NotBlank @Size(max = 50)
+        @NotBlank(message = "担当者名を入力してください")
+        @Size(max = 50, message = "担当者名は50文字以内で入力してください")
         String managerName,
 
-        @Schema(description = "パスワード（8〜100文字）", example = "password123")
-        @NotBlank @Size(min = 8, max = 100)
+        @NotBlank(message = "パスワードを入力してください")
+        @Size(min = 8, max = 100, message = "パスワードは8〜100文字で入力してください")
         String password
 ) {}
