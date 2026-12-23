@@ -1,8 +1,6 @@
 package com.example.dockerapi.service;
 
 import static org.assertj.core.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.contains;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 import com.example.dockerapi.TestData;
@@ -29,16 +27,5 @@ class ShopMailerTest {
                 .contains("ログイン画面：http://localhost:5173/shop/login")
                 .contains("ログインID：yakitori@example.com")
                 .contains("仮パスワード：Temp123456");
-    }
-
-    @Test
-    @DisplayName("審査完了メール : 店舗宛てに、ログイン画面とログインIDを送る")
-    void sendApproved() {
-        shopMailer.sendApproved(shop);
-
-        verify(mailService).send(eq("yakitori@example.com"), contains("審査完了のお知らせ"), body.capture());
-        assertThat(body.getValue())
-                .contains("ログイン画面：http://localhost:5173/shop/login")
-                .contains("ログインID：yakitori@example.com");
     }
 }

@@ -93,8 +93,6 @@ public class AdminShopService {
         if (shopMapper.approve(id) == 0) {
             throw new ApiException(HttpStatus.INTERNAL_SERVER_ERROR, "この店舗はすでに承認済みです");
         }
-        ShopResponse shop = shopReader.getById(id);
-        shopMailer.sendApproved(shop);
-        return shop;
+        return shopReader.getById(id);
     }
 }

@@ -31,17 +31,4 @@ public class ShopMailer {
                 仮パスワード：%s""".formatted(
                 shop.managerName(), shop.name(), frontendUrl, shop.email(), tempPassword));
     }
-
-    /** 審査が完了した → 店舗へログインの案内 */
-    public void sendApproved(ShopResponse shop) {
-        mailService.send(shop.email(), "【" + APP_NAME + "】審査完了のお知らせ", """
-                %s 様
-
-                %s の店舗アカウントの審査が完了しました。
-                以下のURLからログインし、店舗情報・座席情報の登録をお願いします。
-
-                ログイン画面：%s/shop/login
-                ログインID：%s（パスワードはご登録時のもの）""".formatted(
-                shop.managerName(), shop.name(), frontendUrl, shop.email()));
-    }
 }
