@@ -3,6 +3,8 @@ package com.example.dockerapi.controller;
 import com.example.dockerapi.dto.shop.ShopResponse;
 import com.example.dockerapi.dto.shop.ShopSignUpRequest;
 import com.example.dockerapi.service.ShopAccountService;
+import com.example.dockerapi.dto.shop.ShopLoginRequest;
+import com.example.dockerapi.dto.shop.ShopLoginResponse;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -23,5 +25,11 @@ public class ShopAccountController {
     @PostMapping("/new")
     public ShopResponse signUp(@Valid @RequestBody ShopSignUpRequest request) {
         return shopAccountService.signUp(request);
+    }
+
+    /** A011 店舗ログイン */
+    @PostMapping("/login")
+    public ShopLoginResponse login(@Valid @RequestBody ShopLoginRequest request) {
+        return shopAccountService.login(request);
     }
 }

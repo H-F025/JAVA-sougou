@@ -7,6 +7,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DuplicateKeyException;
 
+import com.example.dockerapi.entity.ShopManagerLogin;
+
 @MapperTest
 class ShopManagerMapperTest {
 
@@ -46,4 +48,15 @@ class ShopManagerMapperTest {
     assertThat(shopMapper.findById(1L).email()).isEqualTo("yakitori@example.com");
     assertThat(shopMapper.findById(3L).managerName()).isEqualTo("鈴木 一郎");
   }
+
+    @Test
+    @DisplayName("ログイン情報：店舗の状態も一緒に取得する。いなければ null")
+    void findLoginByEmail() {
+        ShopManagerLogin manager = shopManagerMapper.findLoginByEmail("zirou@example.com");
+
+        assertThat(manager.shopId()).isEqualTo(2L);
+        assertThat(manager.passwordHash()).startsWith("$2a$");
+        assertThat(manager.accountStatus()).isEqualTo("pending");
+        assertThat(shopManagerMapper.findLoginByEmail("none@example.com")).isNull();
+    }
 }

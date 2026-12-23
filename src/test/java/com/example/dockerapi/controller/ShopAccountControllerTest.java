@@ -7,6 +7,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.example.dockerapi.TestData;
 import com.example.dockerapi.dto.shop.ShopSignUpRequest;
 import com.example.dockerapi.service.ShopAccountService;
+import com.example.dockerapi.dto.shop.ShopLoginRequest;
+import com.example.dockerapi.dto.shop.ShopLoginResponse;
+
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -52,5 +55,32 @@ class ShopAccountControllerTest {
                                 """))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("パスワードは8〜100文字で入力してください"));
+    }
+
+    @Test
+    @DisplayName("A011：200 と店舗IDが返る")
+    void login() throws Exception {
+        when(shopAccountService.login(new ShopLoginRequest("yakitori@example.com", "password123")))
+                .thenReturn(new ShopLoginResponse("A-001"));
+
+        mockMvc.perform(post("/api/shop/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"email": "yakitori@example.com", "password": "password123"}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.shopId").value("A-001"));
+    }
+
+    @Test
+    @DisplayName("A011：パスワードが空だと 400")
+    void loginWithoutPassword() throws Exception {
+        mockMvc.perform(post("/api/shop/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"email": "yakitori@example.com", "password": ""}
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("パスワードを入力してください"));
     }
 }

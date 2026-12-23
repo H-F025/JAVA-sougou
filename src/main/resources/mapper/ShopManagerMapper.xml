@@ -27,4 +27,11 @@
         </set>
         WHERE shop_id = #{shopId} AND is_primary
     </update>
+
+    <select id="findLoginByEmail" resultType="com.example.dockerapi.entity.ShopManagerLogin">
+        SELECT m.id, m.shop_id, m.password_hash, s.account_status
+        FROM shop_managers m
+        JOIN shops s ON s.id = m.shop_id
+        WHERE m.email = #{email}
+    </select>
 </mapper>

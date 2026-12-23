@@ -48,4 +48,15 @@ public class LoginSessionTest {
 
         assertThatThrownBy(loginSession::requireAdminId).hasMessage("ログインしてください");
     }
+
+    @Test
+    @DisplayName("店舗ログイン：管理者のログインを残したまま、担当者IDが入る")
+    void loginShop() {
+        loginSession.loginAdmin(1L);
+
+        loginSession.loginShop(10L);
+
+        assertThat(request.getSession().getAttribute("managerId")).isEqualTo(10L);
+        assertThat(loginSession.requireAdminId()).isEqualTo(1L);
+    }
 }

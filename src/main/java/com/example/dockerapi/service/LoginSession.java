@@ -11,6 +11,7 @@ import org.springframework.http.HttpStatus;
 public class LoginSession {
 
     private static final String ADMIN_ID = "adminId";
+    private static final String MANAGER_ID = "managerId";
 
     private final HttpServletRequest request;
 
@@ -53,5 +54,10 @@ public class LoginSession {
         if (session != null) {
             session.removeAttribute(key);
         }
+    }
+
+    /** 店舗の担当者をログイン中にする */
+    public void loginShop(Long managerId) {
+        login(MANAGER_ID, managerId);
     }
 }
