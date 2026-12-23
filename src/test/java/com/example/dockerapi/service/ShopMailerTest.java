@@ -1,6 +1,9 @@
 package com.example.dockerapi.service;
 
 import static org.assertj.core.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.contains;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.startsWith;
 import static org.mockito.Mockito.*;
 
 import com.example.dockerapi.TestData;
@@ -27,5 +30,16 @@ class ShopMailerTest {
                 .contains("ログイン画面：http://localhost:5173/shop/login")
                 .contains("ログインID：yakitori@example.com")
                 .contains("仮パスワード：Temp123456");
+    }
+
+    @Test
+    @DisplayName("審査依頼メール：管理者宛てに、店舗の情報と審査画面を送る")
+    void sendReviewRequest() {
+        shopMailer.sendReviewRequest(shop, "admin@example.com");
+
+        verify(mailService).send(eq("admin@example.com"), startsWith("【審査依頼】焼き鳥居酒屋 太郎"), body.capture());
+        assertThat(body.getValue())
+                .contains("店舗ID：A-001")
+                .contains("審査画面：http://localhost:5173/admin/shops/A-001");
     }
 }
