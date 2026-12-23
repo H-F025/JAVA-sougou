@@ -61,4 +61,15 @@ class AdminControllerTest {
                 .andExpect(status().isOk());
         verify(adminService).logout();
     }
+
+    @Test
+    @DisplayName("A003：200 と管理者の情報が返る")
+    void getAdmin() throws Exception {
+        when(adminService.getAdmin()).thenReturn(new AdminResponse("1", "田中"));
+
+        mockMvc.perform(get("/api/admin"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.adminId").value("1"))
+                .andExpect(jsonPath("$.name").value("田中"));
+    }
 }

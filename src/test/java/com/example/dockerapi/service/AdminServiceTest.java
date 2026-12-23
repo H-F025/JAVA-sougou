@@ -18,7 +18,6 @@ import com.example.dockerapi.dto.admin.AdminResponse;
 import com.example.dockerapi.entity.Admin;
 import com.example.dockerapi.mapper.AdminMapper;
 import com.example.dockerapi.exception.ApiException;
-import com.example.dockerapi.exception.ApiException;
 
 @ExtendWith(MockitoExtension.class)
 class AdminServiceTest {
@@ -83,5 +82,25 @@ class AdminServiceTest {
 
         assertThatThrownBy(() -> adminService.logout()).hasMessage("ログインしてください");
         verify(loginSession, never()).logoutAdmin();
+    }
+
+    @Test
+    @DisplayName("情報取得：ログイン中の管理者の情報を返す")
+    void getAdmin() {
+        when(loginSession.requireAdminId()).thenReturn(1L);
+        when(adminMapper.findById(1L)).thenReturn(new Admin(1L, "田中", "hash"));
+
+        assertThat(adminService.getAdmin()).isEqualTo(new AdminResponse("1", "田中"));
+    }
+
+    @Test
+    @DisplayName("情報取得：管理者が DB にいなければ 401")
+    void getAdminNotFound() {
+        when(loginSession.requireAdminId()).thenReturn(1L);
+        when(adminMapper.findById(1L)).thenReturn(null);
+
+        assertThatThrownBy(() -> adminService.getAdmin())
+                .hasMessage("ログインしてください")
+                .extracting("status").isEqualTo(HttpStatus.UNAUTHORIZED);
     }
 }
