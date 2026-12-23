@@ -3,10 +3,7 @@ package com.example.dockerapi.service;
 import static org.assertj.core.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.ArgumentMatchers.eq;
-<<<<<<< HEAD
 import static org.mockito.ArgumentMatchers.startsWith;
-=======
->>>>>>> feat/a009-shop-delete
 import static org.mockito.Mockito.*;
 
 import com.example.dockerapi.TestData;
