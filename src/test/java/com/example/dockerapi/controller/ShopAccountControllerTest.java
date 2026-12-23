@@ -83,4 +83,12 @@ class ShopAccountControllerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("パスワードを入力してください"));
     }
+
+    @Test
+    @DisplayName("A012：200 が返る")
+    void logout() throws Exception {
+        mockMvc.perform(post("/api/shop/logout"))
+                .andExpect(status().isOk());
+        verify(shopAccountService).logout();
+    }
 }

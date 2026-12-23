@@ -54,4 +54,9 @@ public class ShopAccountService {
         loginSession.loginShop(manager.id());
         return new ShopLoginResponse(ShopIds.toApi(manager.shopId()));
     }
+
+    public void logout() {
+        loginSession.requireShopId();
+        loginSession.logoutShop();
+    }
 }

@@ -34,4 +34,8 @@
         JOIN shops s ON s.id = m.shop_id
         WHERE m.email = #{email}
     </select>
+
+    <select id="findShopId" resultType="long">
+        SELECT shop_id FROM shop_managers WHERE id = #{managerId}
+    </select>
 </mapper>
