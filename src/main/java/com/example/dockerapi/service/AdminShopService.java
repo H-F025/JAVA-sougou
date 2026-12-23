@@ -1,14 +1,19 @@
 package com.example.dockerapi.service;
 
-import java.security.SecureRandom;
-import java.util.List;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import com.example.dockerapi.dto.shop.ShopUpdateRequest;
+import com.example.dockerapi.exception.ApiException;
+import com.example.dockerapi.mapper.ShopManagerMapper;
+import com.example.dockerapi.mapper.ShopMapper;
 import com.example.dockerapi.dto.shop.ShopCreateRequest;
 import com.example.dockerapi.dto.shop.ShopCreateResponse;
 import com.example.dockerapi.dto.shop.ShopResponse;
 import com.example.dockerapi.entity.NewShop;
 import com.example.dockerapi.util.ShopIds;
+import java.security.SecureRandom;
+import java.util.List;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.http.HttpStatus;
 
 /** 管理者が行う店舗の登録・更新・審査 */
 @Service
@@ -22,14 +27,19 @@ public class AdminShopService {
     private final ShopReader shopReader;
     private final ShopRegistrar shopRegistrar;
     private final ShopMailer shopMailer;
+    private final ShopMapper shopMapper;
+    private final ShopManagerMapper shopManagerMapper;
     private final SecureRandom random = new SecureRandom();
 
     public AdminShopService(
-            LoginSession loginSession, ShopReader shopReader, ShopRegistrar shopRegistrar, ShopMailer shopMailer) {
+        LoginSession loginSession, ShopReader shopReader, ShopRegistrar shopRegistrar, ShopMailer shopMailer,
+        ShopMapper shopMapper, ShopManagerMapper shopManagerMapper) {
         this.loginSession = loginSession;
         this.shopReader = shopReader;
         this.shopRegistrar = shopRegistrar;
         this.shopMailer = shopMailer;
+        this.shopMapper = shopMapper;
+        this.shopManagerMapper = shopManagerMapper;
     }
 
     public List<ShopResponse> getShops() {
@@ -60,5 +70,18 @@ public class AdminShopService {
             password.append(PASSWORD_CHARS.charAt(random.nextInt(PASSWORD_CHARS.length())));
         }
         return password.toString();
+    }
+
+    @Transactional
+    public ShopResponse updateShop(String shopId, ShopUpdateRequest request) {
+        loginSession.requireAdminId();
+        Long id = ShopIds.toDb(shopId);
+        shopReader.getById(id); // なければ 404
+        if (request.email() != null && shopManagerMapper.existsByEmailExceptPrimary(request.email(), id)) {
+            throw new ApiException(HttpStatus.INTERNAL_SERVER_ERROR, "このメールアドレスはすでに登録されています");
+        }
+        shopMapper.updateByAdmin(id, request);
+        shopManagerMapper.updatePrimary(id, request.managerName(), request.email());
+        return shopReader.getById(id);
     }
 }

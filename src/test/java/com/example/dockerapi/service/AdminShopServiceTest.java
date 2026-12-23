@@ -9,6 +9,9 @@ import com.example.dockerapi.exception.ApiException;
 import com.example.dockerapi.dto.shop.ShopCreateRequest;
 import com.example.dockerapi.dto.shop.ShopCreateResponse;
 import com.example.dockerapi.entity.NewShop;
+import com.example.dockerapi.dto.shop.ShopUpdateRequest;
+import com.example.dockerapi.mapper.ShopManagerMapper;
+import com.example.dockerapi.mapper.ShopMapper;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -30,6 +33,10 @@ class AdminShopServiceTest {
     private ShopRegistrar shopRegistrar;
     @Mock
     private ShopMailer shopMailer;
+    @Mock
+    private ShopMapper shopMapper;
+    @Mock
+    private ShopManagerMapper shopManagerMapper;
 
     @InjectMocks
     private AdminShopService adminShopService;
@@ -78,5 +85,39 @@ class AdminShopServiceTest {
         assertThat(response.shop()).isEqualTo(shop);
         assertThat(response.tempPassword()).hasSize(10).isEqualTo(password.getValue());
         verify(shopMailer).sendAccountCreated(shop, response.tempPassword());
+    }
+
+    @Test
+    @DisplayName("更新 : 店舗と代表者の両方を更新する")
+    void updateShop() {
+        ShopUpdateRequest request = new ShopUpdateRequest(null, "鈴木 二郎", "new@example.com", null, null);
+        when(shopReader.getById(1L)).thenReturn(shop);
+
+        assertThat(adminShopService.updateShop("A-001", request)).isEqualTo(shop);
+
+        verify(shopMapper).updateByAdmin(1L, request);
+        verify(shopManagerMapper).updatePrimary(1L, "鈴木 二郎", "new@example.com");
+    }
+
+    @Test
+    @DisplayName("更新 : 他の担当者と同じメールアドレスなら 500 になり、更新しない")
+    void updateShopWithDuplicateEmail() {
+        ShopUpdateRequest request = new ShopUpdateRequest(null, null, "use@example.com", null, null);
+        when(shopManagerMapper.existsByEmailExceptPrimary("use@example.com", 1L)).thenReturn(true);
+
+        assertThatThrownBy(() -> adminShopService.updateShop("A-001", request))
+                .hasMessage("このメールアドレスはすでに登録されています")
+                .extracting("status").isEqualTo(HttpStatus.INTERNAL_SERVER_ERROR);
+        verifyNoInteractions(shopMapper);
+    }
+
+    @Test
+    @DisplayName("更新 : 店舗がなければ 404 になり、更新しない")
+    void updateShopNotFound() {
+        ShopUpdateRequest request = new ShopUpdateRequest("新しい名前", null, null, null, null);
+        when(shopReader.getById(999L)).thenThrow(new ApiException(HttpStatus.NOT_FOUND, "店舗が見つかりません"));
+
+        assertThatThrownBy(() -> adminShopService.updateShop("A-999", request)).hasMessage("店舗が見つかりません");
+        verifyNoInteractions(shopMapper, shopManagerMapper);
     }
 }
