@@ -95,4 +95,13 @@ public class AdminShopService {
         }
         return shopReader.getById(id);
     }
+
+    @Transactional
+    public void deleteShop(String shopId) {
+        loginSession.requireAdminId();
+        Long id = ShopIds.toDb(shopId);
+        if (id == null || shopMapper.delete(id) == 0) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "店舗が見つかりません");
+        }
+    }
 }

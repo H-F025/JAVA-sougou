@@ -1,5 +1,6 @@
 package com.example.dockerapi.controller;
 
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -115,5 +116,13 @@ class AdminShopControllerTest {
         mockMvc.perform(post("/api/shops/A-002/approve"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.accountStatus").value("registered"));
+    }
+
+    @Test
+    @DisplayName("A009：200 が返る")
+    void deleteShop() throws Exception {
+        mockMvc.perform(delete("/api/shops/A-001"))
+                .andExpect(status().isOk());
+        verify(adminShopService).deleteShop("A-001");
     }
 }

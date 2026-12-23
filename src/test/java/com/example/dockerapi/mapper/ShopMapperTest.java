@@ -125,4 +125,15 @@ class ShopMapperTest {
         assertThat(shop.accountStatus()).isEqualTo("registered");
         assertThat(shop.approvedAt()).isNotNull();
     }
+
+    @Test
+    @DisplayName("削除：営業時間と座席も一緒に消え、2回目は0件になる")
+    void delete() {
+        assertThat(shopMapper.delete(1L)).isEqualTo(1);
+        assertThat(shopMapper.delete(1L)).isZero();
+
+        assertThat(shopMapper.findById(1L)).isNull();
+        assertThat(shopMapper.findBusinessHours(List.of(1L))).isEmpty();
+        assertThat(shopMapper.findSeatTypes(List.of(1L))).isEmpty();
+    }
 }

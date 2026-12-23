@@ -35,4 +35,7 @@ public interface ShopMapper {
 
     /** 審査中の店舗を承認する。更新した件数を返す（承認済みなら 0） */
     int approve(Long id);
+
+    /** 店舗を削除する。削除した件数を返す */
+    int delete(Long id);
 }

@@ -5,15 +5,15 @@
     <!-- 店舗と代表の担当者。NULL は空文字にして返す -->
     <sql id="selectShop">
         SELECT s.id, s.name, m.name AS manager_name, m.email,
-              COALESCE(s.phone, '') AS phone,
-              COALESCE(s.genre, '') AS genre,
-              COALESCE(s.postal_code, '') AS postal_code,
-              COALESCE(s.address, '') AS address,
-              COALESCE(s.building, '') AS building,
-              COALESCE(s.reservation_url, '') AS reservation_url,
-              COALESCE(s.map_url, '') AS map_url,
-              s.lat, s.lng, s.is_published, s.account_status,
-              s.approved_at, s.seats_updated_at, s.created_at, s.updated_at
+            COALESCE(s.phone, '') AS phone,
+            COALESCE(s.genre, '') AS genre,
+            COALESCE(s.postal_code, '') AS postal_code,
+            COALESCE(s.address, '') AS address,
+            COALESCE(s.building, '') AS building,
+            COALESCE(s.reservation_url, '') AS reservation_url,
+            COALESCE(s.map_url, '') AS map_url,
+            s.lat, s.lng, s.is_published, s.account_status,
+            s.approved_at, s.seats_updated_at, s.created_at, s.updated_at
         FROM shops s
         JOIN shop_managers m ON m.shop_id = s.id AND m.is_primary
     </sql>
@@ -71,4 +71,8 @@
         SET account_status = 'registered', approved_at = now(), updated_at = now()
         WHERE id = #{id} AND account_status = 'pending'
     </update>
+
+    <delete id="delete">
+        DELETE FROM shops WHERE id = #{id}
+    </delete>
 </mapper>
