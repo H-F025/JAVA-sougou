@@ -1,7 +1,6 @@
 package com.example.dockerapi.dto.shop;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
@@ -9,53 +8,42 @@ import java.util.List;
 
 /** 店舗が自分の情報を更新する時に受け取るデータ（変更する項目だけ） */
 public record MyShopUpdateRequest(
-        @Schema(description = "店舗名", example = "焼き鳥居酒屋 太郎")
-        @Size(min = 1, max = 50)
+        @Size(min = 1, max = 50, message = "店舗名は1〜50文字で入力してください")
         String name,
 
-        @Schema(description = "電話番号", example = "03-1234-5678")
-        @Size(max = 20)
-        @Pattern(regexp = "^[0-9-]*$")
+        @Pattern(regexp = "^[0-9-]*$", message = "電話番号は数字とハイフンで入力してください")
+        @Size(max = 20, message = "電話番号は20文字以内で入力してください")
         String phone,
 
-        @Schema(description = "ジャンル", example = "居酒屋")
-        @Pattern(regexp = "^(居酒屋|和食|洋食|イタリアン|ラーメン|焼肉|カフェ|その他)?$")
+        @Pattern(regexp = "^(居酒屋|和食|洋食|イタリアン|ラーメン|焼肉|カフェ|その他)?$", message = "ジャンルが正しくありません")
         String genre,
 
-        @Schema(description = "写真（最大3枚）")
-        @Size(max = 3)
+        @Size(max = 3, message = "写真は3枚まで登録できます")
         List<String> photos,
 
-        @Schema(description = "郵便番号", example = "150-0013")
-        @Pattern(regexp = "^([0-9]{3}-[0-9]{4})?$")
+        @Pattern(regexp = "^([0-9]{3}-[0-9]{4})?$", message = "郵便番号は 150-0013 の形で入力してください")
         String postalCode,
 
-        @Schema(description = "住所", example = "東京都渋谷区恵比寿1-2-3")
-        @Size(max = 100)
+        @Size(max = 100, message = "住所は100文字以内で入力してください")
         String address,
 
-        @Schema(description = "建物名", example = "恵比寿ビル 2F")
-        @Size(max = 100)
+        @Size(max = 100, message = "建物名は100文字以内で入力してください")
         String building,
 
-        @Schema(description = "予約サイトURL", example = "https://example.com/yakitori")
-        @Size(max = 2048)
-        @Pattern(regexp = "^(https?://.*)?$")
+        @Pattern(regexp = "^(https?://.*)?$", message = "予約サイトURLは http から始めてください")
+        @Size(max = 2048, message = "予約サイトURLが長すぎます")
         String reservationUrl,
 
-        @Schema(description = "マップに掲載するなら true", example = "true")
         @JsonProperty("isPublished")
         Boolean isPublished,
 
-        @Schema(description = "営業時間（7曜日分）")
-        @Valid @Size(min = 7, max = 7)
+        @Valid
+        @Size(min = 7, max = 7, message = "営業時間は7曜日分を送ってください")
         List<BusinessHour> businessHours,
 
-        @Schema(description = "GoogleマップURL", example = "https://www.google.com/maps?q=35.6478,139.7112")
-        @Size(max = 2048)
+        @Size(max = 2048, message = "GoogleマップURLが長すぎます")
         String mapUrl,
 
-        @Schema(description = "店舗の位置")
         @Valid
         LatLng location
 ) {}

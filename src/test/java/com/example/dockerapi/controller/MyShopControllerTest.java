@@ -1,5 +1,6 @@
 package com.example.dockerapi.controller;
 
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -14,6 +15,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.http.HttpStatus;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.http.MediaType;
 
 @WebMvcTest(MyShopController.class)
 class MyShopControllerTest {
@@ -43,5 +45,31 @@ class MyShopControllerTest {
         mockMvc.perform(get("/api/shop"))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.message").value("ログインしてください"));
+    }
+
+    @Test
+    @DisplayName("A014：200 と更新後の店舗が返る")
+    void updateMyShop() throws Exception {
+        when(myShopService.updateMyShop(any())).thenReturn(TestData.shop("A-001", "registered"));
+
+        mockMvc.perform(patch("/api/shop")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"building": "恵比寿ビル 3F"}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value("A-001"));
+    }
+
+    @Test
+    @DisplayName("A014：郵便番号にハイフンがないと 400")
+    void updateMyShopWithWrongPostalCode() throws Exception {
+        mockMvc.perform(patch("/api/shop")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"postalCode": "1500013"}
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("郵便番号は 150-0013 の形で入力してください"));
     }
 }
