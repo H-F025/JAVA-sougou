@@ -154,4 +154,22 @@ class ShopMapperTest {
         assertThat(shop.name()).isEqualTo("焼き鳥居酒屋 太郎");
         assertThat(shop.phone()).isEqualTo("03-1234-5678");
     }
+
+    @Test
+    @DisplayName("周辺店舗：半径の中の店舗を、近い順に取得する")
+    void findNearby() {
+        assertThat(shopMapper.findNearby(35.6467, 139.7101, 200))
+                .extracting(ShopRow::id).containsExactly(3L, 1L);
+        assertThat(shopMapper.findNearby(35.6467, 139.7101, 50)).isEmpty();
+    }
+
+    @Test
+    @DisplayName("周辺店舗：掲載していない店舗は取得しない")
+    void findNearbyWithoutUnpublished() {
+        shopMapper.updateByShop(3L, new MyShopUpdateRequest(
+                null, null, null, null, null, null, null, null, false, null, null, null));
+
+        assertThat(shopMapper.findNearby(35.6467, 139.7101, 200))
+                .extracting(ShopRow::id).containsExactly(1L);
+    }
 }

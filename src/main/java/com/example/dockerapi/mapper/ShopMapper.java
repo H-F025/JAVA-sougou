@@ -42,4 +42,7 @@ public interface ShopMapper {
 
     /** 店舗による更新（null の項目は変えない） */
     void updateByShop(@Param("id") Long id, @Param("shop") MyShopUpdateRequest shop);
+
+    /** 半径 radius（m）の中にある掲載中の店舗（近い順） */
+    List<ShopRow> findNearby(@Param("lat") double lat, @Param("lng") double lng, @Param("radius") int radius);
 }
