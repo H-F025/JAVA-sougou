@@ -172,4 +172,16 @@ class ShopMapperTest {
         assertThat(shopMapper.findNearby(35.6467, 139.7101, 200))
                 .extracting(ShopRow::id).containsExactly(1L);
     }
+
+    @Test
+    @DisplayName("営業時間の更新：定休日を営業日に変え、ほかの曜日は変わらない")
+    void updateBusinessHour() {
+        BusinessHourRow monday = new BusinessHourRow(1L, "mon", LocalTime.of(9, 0), LocalTime.of(15, 0), false);
+
+        shopMapper.updateBusinessHour(monday);
+
+        List<BusinessHourRow> hours = shopMapper.findBusinessHours(List.of(1L));
+        assertThat(hours.get(0)).isEqualTo(monday);
+        assertThat(hours.get(1).openTime()).isEqualTo(LocalTime.of(17, 0));
+    }
 }
