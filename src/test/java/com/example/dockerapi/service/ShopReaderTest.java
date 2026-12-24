@@ -97,4 +97,14 @@ class ShopReaderTest {
         assertThatThrownBy(() -> shopReader.getById(null)).hasMessage("店舗が見つかりません");
         verifyNoInteractions(shopMapper);
     }
+
+    @Test
+    @DisplayName("周辺店舗：Mapper が返した近い順のまま返す")
+    void findNearby() {
+        when(shopMapper.findNearby(35.6467, 139.7101, 200))
+                .thenReturn(List.of(shopRow(3L, 35.6468, 139.7102), shopRow(1L, 35.6478, 139.7112)));
+
+        assertThat(shopReader.findNearby(35.6467, 139.7101, 200))
+                .extracting(ShopResponse::id).containsExactly("A-003", "A-001");
+    }
 }
