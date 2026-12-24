@@ -111,4 +111,10 @@
             AND #{radius} >= <include refid="distance"/>
         ORDER BY <include refid="distance"/>
     </select>
+
+    <update id="updateBusinessHour">
+        UPDATE business_hours
+        SET open_time = #{openTime}, close_time = #{closeTime}, is_holiday = #{isHoliday}
+        WHERE shop_id = #{shopId} AND day = #{day}
+    </update>
 </mapper>

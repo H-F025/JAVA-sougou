@@ -45,4 +45,7 @@ public interface ShopMapper {
 
     /** 半径 radius（m）の中にある掲載中の店舗（近い順） */
     List<ShopRow> findNearby(@Param("lat") double lat, @Param("lng") double lng, @Param("radius") int radius);
+
+    /** 1曜日分の営業時間を更新する */
+    void updateBusinessHour(BusinessHourRow hour);
 }
