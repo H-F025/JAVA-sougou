@@ -51,4 +51,30 @@ class SeatControllerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("席数は1〜99で入力してください"));
     }
+
+    @Test
+    @DisplayName("A017：200 と更新後の店舗が返る")
+    void updateSeatUsage() throws Exception {
+        when(seatService.updateSeatUsage("1", 5)).thenReturn(TestData.shop("A-001", "registered"));
+
+        mockMvc.perform(patch("/api/shop/seat/1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"inUse": 5}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value("A-001"));
+    }
+
+    @Test
+    @DisplayName("A017：利用中の数がマイナスだと 400")
+    void updateSeatUsageWithMinus() throws Exception {
+        mockMvc.perform(patch("/api/shop/seat/1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"inUse": -1}
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("利用中の数は0以上で入力してください"));
+    }
 }

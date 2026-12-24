@@ -69,4 +69,19 @@ class SeatTypeMapperTest {
 
         assertThat(shopMapper.findById(1L).seatsUpdatedAt()).isAfter(before);
     }
+
+    @Test
+    @DisplayName("空席更新：席数までは更新でき、超えると0件になる")
+    void updateInUse() {
+        assertThat(seatTypeMapper.updateInUse(1L, 1L, 6)).isEqualTo(1);
+        assertThat(seatTypeMapper.updateInUse(1L, 1L, 7)).isZero();
+
+        assertThat(shopMapper.findSeatTypes(List.of(1L)).get(0).inUse()).isEqualTo(6);
+    }
+
+    @Test
+    @DisplayName("空席更新：ほかの店舗の座席は更新できない")
+    void updateInUseOfOtherShop() {
+        assertThat(seatTypeMapper.updateInUse(4L, 1L, 1)).isZero();
+    }
 }
