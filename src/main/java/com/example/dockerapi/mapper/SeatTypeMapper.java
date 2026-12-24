@@ -18,4 +18,7 @@ public interface SeatTypeMapper {
 
     /** 店舗の「空席の最終更新日時」を今にする */
     void touchSeatsUpdatedAt(Long shopId);
+
+    /** 利用中の数を変える。席数を超える時は更新せず 0 を返す */
+    int updateInUse(@Param("id") Long id, @Param("shopId") Long shopId, @Param("inUse") int inUse);
 }

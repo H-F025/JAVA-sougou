@@ -24,4 +24,10 @@
     <update id="touchSeatsUpdatedAt">
         UPDATE shops SET seats_updated_at = now(), updated_at = now() WHERE id = #{shopId}
     </update>
+
+    <update id="updateInUse">
+        UPDATE seat_types
+        SET in_use = #{inUse}
+        WHERE id = #{id} AND shop_id = #{shopId} AND total >= #{inUse}
+    </update>
 </mapper>

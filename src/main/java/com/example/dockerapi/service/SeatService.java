@@ -10,6 +10,8 @@ import com.example.dockerapi.dto.shop.SeatTypeRequest;
 import com.example.dockerapi.dto.shop.ShopResponse;
 import com.example.dockerapi.entity.SeatTypeRow;
 import com.example.dockerapi.mapper.SeatTypeMapper;
+import com.example.dockerapi.exception.ApiException;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 /** 座席の登録と空席の更新 */
@@ -53,5 +55,19 @@ public class SeatService {
         } catch (NumberFormatException e) {
             return null;
         }
-  }
+    }
+
+    @Transactional
+    public ShopResponse updateSeatUsage(String seatId, int inUse) {
+        Long shopId = loginSession.requireShopId();
+        Long id = parseId(seatId);
+        if (id == null || !seatTypeMapper.findIds(shopId).contains(id)) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "座席が見つかりません");
+        }
+        if (seatTypeMapper.updateInUse(id, shopId, inUse) == 0) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "利用中の数は席数以下で入力してください");
+        }
+        seatTypeMapper.touchSeatsUpdatedAt(shopId);
+        return shopReader.getById(shopId);
+    }
 }
