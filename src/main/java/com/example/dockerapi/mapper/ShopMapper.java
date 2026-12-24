@@ -5,6 +5,7 @@ import com.example.dockerapi.entity.SeatTypeRow;
 import com.example.dockerapi.entity.ShopRow;
 import com.example.dockerapi.dto.shop.ShopUpdateRequest;
 import com.example.dockerapi.entity.NewShop;
+import com.example.dockerapi.dto.shop.MyShopUpdateRequest;
 import java.util.List;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -38,4 +39,7 @@ public interface ShopMapper {
 
     /** 店舗を削除する。削除した件数を返す */
     int delete(Long id);
+
+    /** 店舗による更新（null の項目は変えない） */
+    void updateByShop(@Param("id") Long id, @Param("shop") MyShopUpdateRequest shop);
 }

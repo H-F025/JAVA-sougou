@@ -75,4 +75,23 @@
     <delete id="delete">
         DELETE FROM shops WHERE id = #{id}
     </delete>
+
+    <!-- NULLIF：空文字なら NULL にして保存する -->
+    <update id="updateByShop">
+        UPDATE shops
+        <set>
+            <if test="shop.name != null">name = #{shop.name},</if>
+            <if test="shop.phone != null">phone = NULLIF(#{shop.phone}, ''),</if>
+            <if test="shop.genre != null">genre = NULLIF(#{shop.genre}, ''),</if>
+            <if test="shop.postalCode != null">postal_code = NULLIF(#{shop.postalCode}, ''),</if>
+            <if test="shop.address != null">address = NULLIF(#{shop.address}, ''),</if>
+            <if test="shop.building != null">building = NULLIF(#{shop.building}, ''),</if>
+            <if test="shop.reservationUrl != null">reservation_url = NULLIF(#{shop.reservationUrl}, ''),</if>
+            <if test="shop.isPublished != null">is_published = #{shop.isPublished},</if>
+            <if test="shop.mapUrl != null">map_url = NULLIF(#{shop.mapUrl}, ''),</if>
+            <if test="shop.location != null">lat = #{shop.location.lat}, lng = #{shop.location.lng},</if>
+            updated_at = now()
+        </set>
+        WHERE id = #{id}
+    </update>
 </mapper>
