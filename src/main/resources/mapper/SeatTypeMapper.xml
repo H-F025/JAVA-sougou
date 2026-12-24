@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.dockerapi.mapper.SeatTypeMapper">
+
+    <select id="findIds" resultType="long">
+        SELECT id FROM seat_types WHERE shop_id = #{shopId}
+    </select>
+
+    <insert id="insert">
+        INSERT INTO seat_types (shop_id, name, capacity, total, in_use)
+        VALUES (#{shopId}, #{name}, #{capacity}, #{total}, #{inUse})
+    </insert>
+
+    <update id="update">
+        UPDATE seat_types
+        SET name = #{name}, capacity = #{capacity}, total = #{total}, in_use = #{inUse}
+        WHERE id = #{id} AND shop_id = #{shopId}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM seat_types WHERE id = #{id} AND shop_id = #{shopId}
+    </delete>
+
+    <update id="touchSeatsUpdatedAt">
+        UPDATE shops SET seats_updated_at = now(), updated_at = now() WHERE id = #{shopId}
+    </update>
+
+    <update id="updateInUse">
+        UPDATE seat_types
+        SET in_use = #{inUse}
+        WHERE id = #{id} AND shop_id = #{shopId} AND total >= #{inUse}
+    </update>
+</mapper>
