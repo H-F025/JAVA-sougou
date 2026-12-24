@@ -2,6 +2,7 @@ package com.example.dockerapi.mapper;
 
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
+import com.example.dockerapi.entity.ShopManagerLogin;
 
 @Mapper
 public interface ShopManagerMapper {
@@ -20,4 +21,7 @@ public interface ShopManagerMapper {
         /** 代表者の名前・メールアドレスを更新する（null の項目は変えない） */
         void updatePrimary(
                 @Param("shopId") Long shopId, @Param("name") String name, @Param("email") String email);
+
+        /** ログインに使う情報をメールアドレスで探す。いなければ null */
+        ShopManagerLogin findLoginByEmail(String email);
 }
