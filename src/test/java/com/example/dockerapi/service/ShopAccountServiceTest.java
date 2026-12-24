@@ -12,6 +12,7 @@ import com.example.dockerapi.dto.shop.ShopLoginRequest;
 import com.example.dockerapi.dto.shop.ShopLoginResponse;
 import com.example.dockerapi.entity.ShopManagerLogin;
 import com.example.dockerapi.mapper.ShopManagerMapper;
+import com.example.dockerapi.exception.ApiException;
 
 import org.springframework.http.HttpStatus;
 import org.junit.jupiter.api.DisplayName;
@@ -93,5 +94,23 @@ class ShopAccountServiceTest {
         assertThatThrownBy(() -> shopAccountService.login(new ShopLoginRequest("cafe@example.com", "wrong")))
                 .hasMessage("メールアドレスまたはパスワードが正しくありません")
                 .extracting("status").isEqualTo(HttpStatus.UNAUTHORIZED);
+    }
+
+    @Test
+    @DisplayName("ログアウト：店舗のログイン状態を消す")
+    void logout() {
+        shopAccountService.logout();
+
+        verify(loginSession).logoutShop();
+    }
+
+    @Test
+    @DisplayName("未ログインでログアウト：401 になる")
+    void logoutWithoutLogin() {
+        when(loginSession.requireShopId())
+                .thenThrow(new ApiException(HttpStatus.UNAUTHORIZED, "ログインしてください"));
+
+        assertThatThrownBy(() -> shopAccountService.logout()).hasMessage("ログインしてください");
+        verify(loginSession, never()).logoutShop();
     }
 }

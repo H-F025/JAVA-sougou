@@ -59,4 +59,11 @@ class ShopManagerMapperTest {
         assertThat(manager.accountStatus()).isEqualTo("pending");
         assertThat(shopManagerMapper.findLoginByEmail("none@example.com")).isNull();
     }
+
+    @Test
+    @DisplayName("担当者の店舗ID を取得する。いなければ null")
+    void findShopId() {
+        assertThat(shopManagerMapper.findShopId(3L)).isEqualTo(3L);
+        assertThat(shopManagerMapper.findShopId(999L)).isNull();
+    }
 }

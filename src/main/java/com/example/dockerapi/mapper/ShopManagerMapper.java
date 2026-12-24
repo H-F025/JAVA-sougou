@@ -24,4 +24,7 @@ public interface ShopManagerMapper {
 
         /** ログインに使う情報をメールアドレスで探す。いなければ null */
         ShopManagerLogin findLoginByEmail(String email);
+
+        /** 担当者の店舗ID。いなければ null */
+        Long findShopId(Long managerId);
 }

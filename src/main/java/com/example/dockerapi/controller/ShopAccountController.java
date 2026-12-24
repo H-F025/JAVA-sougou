@@ -32,4 +32,10 @@ public class ShopAccountController {
     public ShopLoginResponse login(@Valid @RequestBody ShopLoginRequest request) {
         return shopAccountService.login(request);
     }
+
+    /** A012 店舗ログアウト */
+    @PostMapping("/logout")
+    public void logout() {
+        shopAccountService.logout();
+    }
 }

@@ -1,6 +1,8 @@
 package com.example.dockerapi.service;
 
 import com.example.dockerapi.exception.ApiException;
+import com.example.dockerapi.mapper.ShopManagerMapper;
+
 import jakarta.servlet.http.HttpSession;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.stereotype.Component;
@@ -14,9 +16,11 @@ public class LoginSession {
     private static final String MANAGER_ID = "managerId";
 
     private final HttpServletRequest request;
+    private final ShopManagerMapper shopManagerMapper;
 
-    public LoginSession(HttpServletRequest request) {
+    public LoginSession(HttpServletRequest request, ShopManagerMapper shopManagerMapper) {
         this.request = request;
+        this.shopManagerMapper = shopManagerMapper;
     }
 
     /** 管理者をログイン中にする */
@@ -59,5 +63,24 @@ public class LoginSession {
     /** 店舗の担当者をログイン中にする */
     public void loginShop(Long managerId) {
         login(MANAGER_ID, managerId);
+    }
+
+    /** ログイン中の担当者ID。未ログインなら 401 */
+    public Long requireManagerId() {
+        return require(MANAGER_ID);
+    }
+
+    /** ログイン中の担当者の店舗ID（DB）。未ログインか、店舗が削除されていたら 401 */
+    public Long requireShopId() {
+        Long shopId = shopManagerMapper.findShopId(requireManagerId());
+        if (shopId == null) {
+            throw new ApiException(HttpStatus.UNAUTHORIZED, "ログインしてください");
+        }
+        return shopId;
+    }
+
+    /** 店舗だけログアウトする（管理者のログインは残す） */
+    public void logoutShop() {
+        logout(MANAGER_ID);
     }
 }
