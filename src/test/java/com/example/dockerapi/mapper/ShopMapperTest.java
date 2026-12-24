@@ -13,6 +13,8 @@ import com.example.dockerapi.entity.BusinessHourRow;
 import com.example.dockerapi.entity.ShopRow;
 import com.example.dockerapi.entity.NewShop;
 import com.example.dockerapi.dto.shop.ShopUpdateRequest;
+import com.example.dockerapi.dto.shop.LatLng;
+import com.example.dockerapi.dto.shop.MyShopUpdateRequest;
 
 @MapperTest
 class ShopMapperTest {
@@ -135,5 +137,21 @@ class ShopMapperTest {
         assertThat(shopMapper.findById(1L)).isNull();
         assertThat(shopMapper.findBusinessHours(List.of(1L))).isEmpty();
         assertThat(shopMapper.findSeatTypes(List.of(1L))).isEmpty();
+    }
+
+    @Test
+    @DisplayName("店舗の更新：送った項目だけが変わり、空文字は未登録に戻る")
+    void updateByShop() {
+        shopMapper.updateByShop(1L, new MyShopUpdateRequest(
+                null, null, "", null, null, null, "恵比寿ビル 3F", null, false, null, null, new LatLng(35.0, 139.0)));
+
+        ShopRow shop = shopMapper.findById(1L);
+        assertThat(shop.building()).isEqualTo("恵比寿ビル 3F");
+        assertThat(shop.genre()).isEmpty();
+        assertThat(shop.isPublished()).isFalse();
+        assertThat(shop.lat()).isEqualTo(35.0);
+        assertThat(shop.lng()).isEqualTo(139.0);
+        assertThat(shop.name()).isEqualTo("焼き鳥居酒屋 太郎");
+        assertThat(shop.phone()).isEqualTo("03-1234-5678");
     }
 }
