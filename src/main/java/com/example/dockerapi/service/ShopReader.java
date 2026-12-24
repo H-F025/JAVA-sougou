@@ -97,4 +97,8 @@ public class ShopReader {
         }
         return toResponses(List.of(shop)).get(0);
     }
+
+    public List<ShopResponse> findNearby(double lat, double lng, int radius) {
+        return toResponses(shopMapper.findNearby(lat, lng, radius));
+    }
 }

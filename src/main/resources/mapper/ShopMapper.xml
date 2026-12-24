@@ -94,4 +94,21 @@
         </set>
         WHERE id = #{id}
     </update>
+
+    <!-- 2点間の距離（m）。6371000 は地球の半径 -->
+    <sql id="distance">
+        6371000 * 2 * asin(sqrt(least(1,
+            power(sin(radians(s.lat - #{lat}) / 2), 2)
+            + cos(radians(#{lat})) * cos(radians(s.lat)) * power(sin(radians(s.lng - #{lng}) / 2), 2)
+        )))
+    </sql>
+
+    <select id="findNearby" resultType="com.example.dockerapi.entity.ShopRow">
+        <include refid="selectShop"/>
+        WHERE s.is_published
+            AND s.account_status = 'registered'
+            AND s.lat IS NOT NULL
+            AND #{radius} >= <include refid="distance"/>
+        ORDER BY <include refid="distance"/>
+    </select>
 </mapper>
