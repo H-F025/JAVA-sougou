@@ -8,6 +8,9 @@ services:
       SPRING_DATASOURCE_USERNAME: app
       SPRING_DATASOURCE_PASSWORD: app
       SPRING_PROFILES_ACTIVE: dev
+      AWS_REGION: ap-northeast-1
+      AWS_PROFILE: vacancy-dev
+      S3_BUCKET: "${S3_BUCKET:?.env に S3_BUCKET を書いてください}"
     depends_on:
       db:
         condition: service_healthy
@@ -15,6 +18,7 @@ services:
       - ./src:/app/src
       - ./pom.xml:/app/pom.xml
       - ~/.m2:/root/.m2
+      - ~/.aws:/root/.aws:ro
 
   db:
     image: postgres:16
